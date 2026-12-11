@@ -100,7 +100,7 @@ def lessons():
     except Exception: pass
     try:   # 9 Dec: questions asked in comments and DMs (no names), newest first
         import urllib.request as _u
-        cr = json.load(_u.urlopen("https://blueshell-autopilot.__CF_SUBDOMAIN__.workers.dev/public/content_requests", timeout=20))[-15:][::-1]
+        cr = json.load(_u.urlopen("https://blueshell-autopilot.shaazamaanshaji01.workers.dev/public/content_requests", timeout=20))[-15:][::-1]
         if cr: out += "\n\nREAL QUESTIONS FROM FOLLOWERS (answer one of these in a script when it fits this topic; use only facts you are sure of):\n" + "\n".join("- " + str(x.get("text", ""))[:200] for x in cr)
     except Exception: pass
     return out
@@ -226,7 +226,7 @@ def toon_id(t, last):
 def toon_due(t):
     """write cartoon episodes when the topic has fewer than 6 unposted ones (about a quarter of posts are cartoons)"""
     try:
-        posted = set(json.load(urllib.request.urlopen(urllib.request.Request("https://blueshell-autopilot.__CF_SUBDOMAIN__.workers.dev/public/posted", headers={"User-Agent": "Mozilla/5.0"}), timeout=30)))
+        posted = set(json.load(urllib.request.urlopen(urllib.request.Request("https://blueshell-autopilot.shaazamaanshaji01.workers.dev/public/posted", headers={"User-Agent": "Mozilla/5.0"}), timeout=30)))
     except Exception: posted = set()
     toon_series(t)
     left = [x for x in _toons if x.get("topic") == t and x["id"] not in posted]

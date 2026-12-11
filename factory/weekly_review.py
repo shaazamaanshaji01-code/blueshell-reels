@@ -8,7 +8,7 @@ import os, re, sys, json, time, datetime, urllib.request, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import topics
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-B = "https://blueshell-autopilot.__CF_SUBDOMAIN__.workers.dev"
+B = "https://blueshell-autopilot.shaazamaanshaji01.workers.dev"
 UA = {"User-Agent": "Mozilla/5.0 (rl-kerala-reels weekly)"}
 FLOOR, STEP = 0.01, 0.005
 

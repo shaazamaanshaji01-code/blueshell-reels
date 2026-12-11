@@ -14,7 +14,7 @@ def text_hash(s): return hashlib.sha1(json.dumps([s["hook"], s["lines"], s["end"
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--max", type=int, default=40); ap.add_argument("--all", action="store_true"); ap.add_argument("--dry", action="store_true"); a = ap.parse_args()
     if len(ai_router.available()) < 2: print("need at least 2 AI providers; nothing checked"); sys.exit(2)
-    try: posted = set(json.load(urllib.request.urlopen(urllib.request.Request("https://blueshell-autopilot.__CF_SUBDOMAIN__.workers.dev/public/posted", headers={"User-Agent": "Mozilla/5.0"}), timeout=30)))
+    try: posted = set(json.load(urllib.request.urlopen(urllib.request.Request("https://blueshell-autopilot.shaazamaanshaji01.workers.dev/public/posted", headers={"User-Agent": "Mozilla/5.0"}), timeout=30)))
     except Exception as e: print("posted list unavailable:", e); posted = set()
     log = json.load(open(LOG)) if os.path.exists(LOG) else {}
     files = {}

@@ -4,7 +4,7 @@ the GitHub API (GITHUB_TOKEN) for workflow failures, and the manifest for stock 
 """
 import os, json, time, datetime, urllib.request, collections
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-B = "https://blueshell-autopilot.__CF_SUBDOMAIN__.workers.dev"
+B = "https://blueshell-autopilot.shaazamaanshaji01.workers.dev"
 MAN = "https://shaazamaanshaji01-code.github.io/blueshell-reels/manifest.json"
 UA = {"User-Agent": "Mozilla/5.0 (rl-kerala-reels monitor)"}
 def get(url, hdr=None, data=None):

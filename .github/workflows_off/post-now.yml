@@ -12,7 +12,7 @@ jobs:
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           WHAT: ${{ inputs.what }}
-          BASE: https://blueshell-autopilot.__CF_SUBDOMAIN__.workers.dev
+          BASE: https://blueshell-autopilot.shaazamaanshaji01.workers.dev
         run: |
           KEY="rlk-$(echo -n "admin$IG_TOKEN" | sha256sum | cut -c1-32)"; echo "::add-mask::$KEY"
           case "$WHAT" in reel|carousel|story|status|reset|diag) ;; *) echo "what must be reel, carousel, story or status"; exit 1;; esac

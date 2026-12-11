@@ -1,4 +1,4 @@
-The ops key is in ~/.rl_ops_key (the scheduled task's own prompt writes it there). It is the ops key for https://blueshell-autopilot.__CF_SUBDOMAIN__.workers.dev/ops/* (header x-ops-key). Never print or commit it.
+The ops key is in ~/.rl_ops_key (the scheduled task's own prompt writes it there). It is the ops key for https://blueshell-autopilot.shaazamaanshaji01.workers.dev/ops/* (header x-ops-key). Never print or commit it.
 
 This is the WEEKLY growth review for the @rejectionlist.kerala Instagram autopilot (Sunday 06:41 IST). The owner may not be present; do everything yourself. If bank/INSIGHTS.md already has this week's review marked "partial", a previous run was cut off: continue from the steps it lists as not done.
 

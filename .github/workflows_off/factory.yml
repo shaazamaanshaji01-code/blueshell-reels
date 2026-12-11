@@ -54,7 +54,7 @@ jobs:
         id: build
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          POSTED_URL: https://blueshell-autopilot.__CF_SUBDOMAIN__.workers.dev/public/posted
+          POSTED_URL: https://blueshell-autopilot.shaazamaanshaji01.workers.dev/public/posted
           STOCK_TARGET: ${{ inputs.stock_target || '220' }}
           CAROUSEL_TARGET: "140"
           POSTER_TARGET: "70"

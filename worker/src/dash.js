@@ -65,6 +65,11 @@ export async function dashRoute(req, env, u, extra = {}) {
     let c = ""; try { const b = await req.json(); c = b.content || b.text || ""; } catch {}
     if (c) await dashAlert(env, c, /@everyone/.test(c)); return new Response(null, { status: 204 });
   }
+  if (u.pathname === "/dash/claim") {   // one-time: the first open (the owner, right after the first deploy) gets the private link
+    if (await env.STATE.get("dash_claimed")) return new Response("Already claimed. Use your saved dashboard link, or the New private link button inside it.", { status: 403 });
+    await env.STATE.put("dash_claimed", String(Date.now()));
+    return Response.redirect(`${u.origin}/dash?k=${await dashKey(env)}`, 302);
+  }
   if (u.pathname === "/dash/sw.js") return new Response(SW, { headers: { "content-type": "text/javascript", "cache-control": "no-store" } });
   const ok = k && k === await dashKey(env);
   if (u.pathname === "/dash/manifest.json") return new Response(JSON.stringify({ name: "BlueShell Dashboard", short_name: "BlueShell", start_url: `/dash?k=${k}`, display: "standalone", background_color: "#0b1d2a", theme_color: "#0f2a3c", icons: [{ src: "/dash/icon.svg", sizes: "any", type: "image/svg+xml" }] }), { headers: { "content-type": "application/manifest+json" } });
