@@ -85,7 +85,7 @@ async function reelMaxPlan(env, day) {
   const tipEvery = qt < 100 ? 6 : TIP_EVERY;   // with only 50 posts a day, tips (lowest reach, 0 breakouts) give their slots to story reels
   const m = await manifest(env); const posted = await kv(env, "posted", {});
   const avail = {}; for (const t of Object.keys(TOPICS)) avail[t] = 0;
-  for (const i of m.items || []) if (!i.posted && !posted[i.id] && !SPECIAL.includes(i.theme)) avail[topicOf(i)]++;
+  for (const i of m.items || []) if (!i.posted && !posted[i.id] && (i.v || 1) >= MIN_V && !SPECIAL.includes(i.theme)) avail[topicOf(i)]++;
   const live = Object.keys(TOPICS).filter(t => day >= TOPICS[t].stages[0].from);
   const dn = Math.floor(Date.parse(day + "T00:00:00Z") / 86400e3);
   const plan = {}; live.forEach((t, k) => { plan[t] = { reel: 0, carousel: 0, story: 0, poster: 0, tip: (dn + k) % tipEvery === 0 ? 1 : 0 }; });
@@ -184,6 +184,7 @@ async function quotaLeft(env) {   // posts left in Instagram's rolling 24 h wind
   try { const r = await graph(env, `${env.IG_USER_ID}/content_publishing_limit`, { fields: "config,quota_usage" }, "GET"); const d = r.data?.[0]; return (d?.config?.quota_total ?? 100) - (d?.quota_usage ?? 0); }
   catch (e) { return null; }
 }
+const MIN_V = 12;          // 11 Dec (owner): only reels with the spoken call to action + clear keyword pill (build v12) may post
 const TRIAL_DAY = 3;      // trial reels per day at most (API cap, 6 Dec)
 const TRIAL_SHARE = 0.4; // share of reels posted as trial reels (non-followers first) while the feature is available
 
@@ -252,7 +253,7 @@ async function waitReady(env, id) {
 async function postReel(env, topic = "co", want = "reel") {
   const m = await manifest(env); const posted = await kv(env, "posted", {});
   const w = await kv(env, "weights", null); const L = TOPICS[topic].label;
-  const avail = m.items.filter(i => !posted[i.id] && !RETIRED.includes(i.id) && !((i.built || 0) < (MIN_BUILT[i.id] || 0)) && live_(i) && (want === "news" ? ["correction", "thanks", "news", "opportunity"].includes(i.theme)
+  const avail = m.items.filter(i => !posted[i.id] && (i.v || 1) >= MIN_V && !RETIRED.includes(i.id) && !((i.built || 0) < (MIN_BUILT[i.id] || 0)) && live_(i) && (want === "news" ? ["correction", "thanks", "news", "opportunity"].includes(i.theme)
     : (topicOf(i) === topic && (want === "tip" ? i.theme === "tip" : !SPECIAL.includes(i.theme)))));
   if (want === "news") avail.sort((a, b) => ["correction", "thanks", "news", "opportunity"].indexOf(a.theme) - ["correction", "thanks", "news", "opportunity"].indexOf(b.theme) || (b.built || 0) - (a.built || 0));
   if (want !== "reel") { if (!avail.length) { await log(env, `no ${want} item for ${topic}: slot left empty`); return; } return publishReel(env, avail[0], topicOf(avail[0]), m, posted); }
