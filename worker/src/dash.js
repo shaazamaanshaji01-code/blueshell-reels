@@ -97,6 +97,7 @@ export async function dashRoute(req, env, u, extra = {}) {
   if (u.pathname === "/dash/icon.svg") return new Response(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="#0f2a3c"/><path d="M14 58h68l-10 14H24z" fill="#7fd3ff"/><rect x="28" y="40" width="40" height="16" rx="3" fill="#e8f1f6"/><path d="M10 78q9-6 19 0t19 0 19 0 19 0" stroke="#1f8ac0" stroke-width="4" fill="none"/></svg>`, { headers: { "content-type": "image/svg+xml" } });
   if (!ok) return new Response("Link not valid.", { status: 403 });
   if (u.pathname === "/dash/feed") return new Response(JSON.stringify((await getJ(env, "dash_feed", [])).slice(0, 50)), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  if (u.pathname === "/dash/postnow") { await env.STATE.put("force_normal", "1"); await env.STATE.put("owed", String(+(await env.STATE.get("owed") || 0) + 1)); return new Response("ok: one normal reel will post within 5 minutes"); }
   if (u.pathname === "/dash/log") return new Response(JSON.stringify({ log: (await getJ(env, "log", [])).slice(0, 120), plan: await getJ(env, `plan2:${new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10)}`, null) }, null, 1), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
   if (u.pathname === "/dash/vapid") return new Response((await vapid(env)).pub);
   if (u.pathname === "/dash/sub" && req.method === "POST") {

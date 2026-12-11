@@ -275,6 +275,7 @@ async function publishReel(env, it, topic, m, posted) {
   if (cq) it = { ...it, collab: [cq.cr.u] };
   if (it.collab?.length) p.collaborators = JSON.stringify(it.collab.slice(0, 3));   // collab invite: shows on their profile too if they accept
   let trialOff = await kv(env, "trial_unavailable", false);
+  const forceNormal = !!(await env.STATE.get("force_normal")); if (forceNormal) await env.STATE.delete("force_normal");   // owner "post one normal reel now"
   if (typeof trialOff === "number" && trialOff < Date.parse("2026-12-06T04:00:00Z")) trialOff = false;   // owner saw Trial in the app on 6 Dec: old refusals don't count
   if (trialOff && typeof trialOff === "number" && Date.now() - trialOff > 864e5) trialOff = false;   // 6 Dec: retry trial reels daily (eligibility can switch on as followers grow; one refused try a day costs nothing)
   if (trialOff === true) { await kvPut(env, "trial_unavailable", Date.now()); }
@@ -283,7 +284,7 @@ async function publishReel(env, it, topic, m, posted) {
   // adaptive daily cap: starts at TRIAL_DAY, +1 every 2 clean days (max 8); a cap error cuts it by 2 (min 2)
   const tcap = await kv(env, "trial_cap", { n: TRIAL_DAY, t: Date.now() });
   if (Date.now() - tcap.t > 2 * 864e5) { tcap.n = Math.min(8, tcap.n + 1); tcap.t = Date.now(); await kvPut(env, "trial_cap", tcap); }
-  const asTrial = !trialOff && tn < tcap.n && !it.collab?.length && !["news", "opportunity", "correction", "thanks"].includes(it.theme) && (tn === 0 || Math.random() < TRIAL_SHARE);   // the day's first reel always tries trial; news goes to followers too
+  const asTrial = !forceNormal && !trialOff && tn < tcap.n && !it.collab?.length && !["news", "opportunity", "correction", "thanks"].includes(it.theme) && (tn === 0 || Math.random() < TRIAL_SHARE);   // the day's first reel always tries trial; news goes to followers too
   let c;
   try { c = await graph(env, `${env.IG_USER_ID}/media`, asTrial ? { ...p, trial_params: JSON.stringify({ graduation_strategy: "SS_PERFORMANCE" }) } : p); }
   catch (e) {
