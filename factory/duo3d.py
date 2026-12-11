@@ -20,11 +20,12 @@ _S = dict(
     tailor=("ഉഷ", "മോഹനൻ", "indoor"), homestay=("ടീന", "ജോമോൻ", "nature"), munnar=("സെലിൻ", "ബേസിൽ", "nature"), handloom=("ലീല", "കുമാർ", "indoor"),
     park=("ഗായത്രി", "അനന്തു", "nature"), juiceshop=("റസിയ", "നൗഷാദ്", "street"), foodcourt=("മരിയ", "ഡെന്നിസ്", "busy"), akshaya=("സുധ", "രമേശ്", "busy"),
     photocopy=("അശ്വതി", "ഉണ്ണി", "street"), petrolpump=("സന്തോഷ്", "ഷിബു", "street"), courier=("ജയ", "അരവിന്ദ്", "street"), gulfoffice=("ഷഹാന", "ആസിഫ്", "indoor"),
-    gulfroom=("നസീർ", "ഷംസു", "indoor"), mall=("സുമയ്യ", "ജാഫർ", "busy"))
+    gulfroom=("നസീർ", "ഷംസു", "indoor"), mall=("സുമയ്യ", "ജാഫർ", "busy"),
+    houseboat=("ലക്ഷ്മി", "ബൈജു", "nature"), jetty=("ഫാത്തിമ", "അജ്മൽ", "nature"), canal=("പ്രിയ", "സുനിൽ", "nature"), sunset=("രശ്മി", "ലിജോ", "nature"))   # BlueShell scenes
 SCENES = {k: dict(dir="" if k == "teashop" else k, names=(a, b), amb=m) for k, (a, b, m) in _S.items()}
 # a script written for one of the 4 original settings can play in any of these compatible places
 GROUPS = {
-    "teashop": ["teashop", "thattukada", "busstop", "autostand", "juiceshop", "bakery", "park", "farm", "rubber", "ferry", "beach", "petrolpump", "fishmarket", "munnar", "homestay", "railway", "shop"],
+    "teashop": ["houseboat", "jetty", "canal", "sunset", "teashop", "thattukada", "busstop", "autostand", "juiceshop", "bakery", "park", "farm", "rubber", "ferry", "beach", "petrolpump", "fishmarket", "munnar", "homestay", "railway", "shop"],
     "office": ["office", "cafe", "garage", "library", "hostel", "akshaya", "photocopy", "courier", "metro", "canteen", "classroom", "bank", "hotellobby", "foodcourt", "mobileshop", "pharmacy", "tailor", "textile", "salon", "gym", "handloom"],
     "home": ["home", "kitchen", "veranda", "balcony", "rooftop", "hospital", "weddinghall"],
     "gulf": ["gulf", "gulfroom", "gulfoffice", "mall", "airport"],

@@ -12,7 +12,7 @@ CB = ROOT + "/factory/check_bank.py"
 PREFIX = dict(re.findall(r'"(\w+)": "(\w+)"', open(CB).read().split("PREFIX = {", 1)[1].split("}", 1)[0]))
 
 # 3D scenes: who speaks first (A) addresses the second by name, and back (same map the Claude writers used)
-SC = {"ferry": ("ടോണീ", "മീരേ"), "beach": ("നിഖിലേ", "ദിവ്യേ"), "home": ("അരുണേ", "സ്നേഹേ"), "balcony": ("വിവേക്", "അമ്മൂ"),
+SC = {"houseboat": ("ബൈജൂ", "ലക്ഷ്മീ"), "jetty": ("അജ്മലേ", "ഫാത്തിമാ"), "canal": ("സുനിലേ", "പ്രിയേ"), "sunset": ("ലിജോ", "രശ്മീ"), "ferry": ("ടോണീ", "മീരേ"), "beach": ("നിഖിലേ", "ദിവ്യേ"), "home": ("അരുണേ", "സ്നേഹേ"), "balcony": ("വിവേക്", "അമ്മൂ"),
       "railway": ("ദിനേശേ", "ഷീബേ"), "hotellobby": ("ജെയ്സൺ", "നീതൂ"), "veranda": ("ബാലാ", "ശാന്തേ"), "kitchen": ("രാജേഷേ", "ബിന്ദൂ"),
       "park": ("അനന്തു", "ഗായത്രീ"), "office": ("രാഹുലേ", "നേഹേ"), "classroom": ("ആദർശേ", "നിമ്മീ"), "weddinghall": ("ശരത്", "കാവ്യേ"), "homestay": ("ജോമോനേ", "ടീനേ")}   # BlueShell: travel and home scenes only
 HDR = '''import importlib.util, os
