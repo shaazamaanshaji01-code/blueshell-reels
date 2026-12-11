@@ -919,7 +919,8 @@ const NUDGE_LEGAL = {   // gentle, no sales question: people in a dispute only g
 };
 function nudgeText(thread, meta, n) {   // wrapper (11 Dec): a check-in that asks for the number also gives the owner's direct line
   const r = nudgeText0(thread, meta, n);
-  if (r && /\b(phone|number)\b|നമ്പർ|ഫോൺ/i.test(r.text) && !/944-786-7927/.test(r.text)) r.text += meta?.lang === "ml" ? "\nവേഗം സംസാരിക്കാൻ നേരിട്ട് വിളിക്കാം: 📞 944-786-7927" : "\nOr call us directly: 📞 944-786-7927";
+  const lastA = [...thread].reverse().find(m => m.role === "assistant")?.content || "";
+  if (r && (/\b(phone|number)\b|നമ്പർ|ഫോൺ/i.test(r.text) || /\b(phone|number)\b|നമ്പർ|ഫോൺ/i.test(lastA)) && !/944-786-7927/.test(r.text)) r.text += meta?.lang === "ml" ? "\nവേഗം സംസാരിക്കാൻ നേരിട്ട് വിളിക്കാം: 📞 944-786-7927" : "\nOr call us directly: 📞 944-786-7927";
   return r;
 }
 function nudgeText0(thread, meta, n) {   // check-in line + the exact step they stopped on, so a reply continues the normal flow
