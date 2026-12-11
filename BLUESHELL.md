@@ -70,4 +70,4 @@ OPS_KEY. Workflows are parked in .github/workflows_off until the re-niche is fin
 - [x] dashboard + push instead of Discord (worker /dash, /dash/ingest for the Python jobs, /setup/links once with ADMIN_KEY)
 - [x] reels-only + ramp from go-live (KV start_day) + 1,000-follower format-test alert
 - [~] seed scripts: 29 duo3d reels (2+ per topic) on existing travel / home scenes, check_bank "bank OK" (11 Dec). New houseboat scenes (deck, jetty, canal, dining) still to render
-- [ ] deploy worker, Meta app: privacy / terms / deletion URLs + webhook + token + Live; test from a second account; pause Val Town
+- [ ] deploy worker (blocked 11 Dec: register the workers.dev subdomain in Cloudflare first), Meta app: privacy / terms / deletion URLs + webhook + token + Live; test from a second account; pause Val Town
