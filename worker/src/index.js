@@ -1645,7 +1645,8 @@ const KEYWORD_REPLY = Object.fromEntries([CO, ...Object.values(NEWT)].flatMap(c 
 
 const PAUSED = [], PAUSED_UNTIL = 0;   // 24 Nov: FSSAI turnover limits / validity changed 1 Apr 2026; built reels quote the old ones. The 01:00 IST factory run drops the old reels; the pause ends 03:00 IST, before the first slot.
 async function postKind(env, what, topic = "co") {
-  if (env.HOLD_POSTING === "1") return;   // BlueShell go-live: no posting until the old Val Town bot is paused (wrangler.toml)
+  if (env.HOLD_POSTING === "1") return;
+  if (!["reel", "tip"].includes(what) && !(await env.STATE.get("format_test"))) { await log(env, `${what} slot skipped: reels only until 1,000 followers`); return; }   // BlueShell go-live: no posting until the old Val Town bot is paused (wrangler.toml)
   if ((PAUSED.includes(topic) && Date.now() < PAUSED_UNTIL) || await env.STATE.get(`pause_${topic}`)) { await log(env, `${topic} paused (KV pause_${topic}): slot skipped`); return; }   // e.g. facts being corrected
   const left = await quotaLeft(env);   // never run into Instagram's 24 h limit: skip and log instead
   if (left !== null && left <= 1) { await log(env, `SKIP ${topic} ${what}: Instagram 24 h posting limit nearly used (${left} left)`); await alertOnce(env, "quota", `⚠️ Instagram's 24-hour posting limit is nearly used; skipped a ${TOPICS[topic].label} ${what}. Planned volume will be lowered by the monitor if this repeats.`); return; }
@@ -1829,8 +1830,8 @@ export default {
     if (h === 10 && mi === 7) ctx.waitUntil(collabFollowups(env).catch(e => log(env, `ERROR collab follow-ups: ${String(e.message).slice(0, 80)}`)));   // 6 Dec
     const snapRun = h === 3 && mi >= 1 && !(await env.STATE.get(`snapdone:${day}`));
     if (IST().getUTCDay() === 0 && h === 9 && mi === 41 && !(await env.STATE.get(`shoutplan:${day}`))) { await env.STATE.put(`shoutplan:${day}`, "1", { expirationTtl: 172800 }); ctx.waitUntil(shoutPlan(env).catch(e => log(env, `shout plan: ${e.message}`))); }
-    ctx.waitUntil(testStory(env).catch(e => log(env, `ERROR test story: ${String(e.message).slice(0, 90)}`)));
-    ctx.waitUntil(replyStories(env).catch(e => log(env, `ERROR reply stories: ${String(e.message).slice(0, 90)}`)));
+    // BlueShell (owner, 11 Dec): reels only until 1,000 followers — the Rejectionlist test story / reply stories stay off
+    if (await env.STATE.get("format_test")) { ctx.waitUntil(replyStories(env).catch(e => log(env, `ERROR reply stories: ${String(e.message).slice(0, 90)}`))); }
     ctx.waitUntil(voiceSend(env).catch(e => log(env, `ERROR voice send: ${String(e.message).slice(0, 90)}`)));
     if (mi % 10 === 7) ctx.waitUntil(callCheck(env).catch(e => log(env, `ERROR call check: ${String(e.message).slice(0, 90)}`)));
     if (mi % 10 === 4) ctx.waitUntil(leadReminders(env).catch(e => log(env, `ERROR lead reminders: ${String(e.message).slice(0, 90)}`)));
