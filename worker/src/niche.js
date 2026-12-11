@@ -129,7 +129,7 @@ export const TOPIC_WORDS = [
   ["group", /friends|group|gang|bachelor|batch/i],
   ["co", /house\s*boat|overnight|day\s*cruise|night\s*stay|cruise|boat|ഹൗസ്\s*ബോട്ട്|ബോട്ട്/i],
 ];
-export const TOPIC_MENU = ["Day or overnight", "Honeymoon", "Family trip", "Friends / group", "Team outing", "Celebration", "When to go", "Food on board", "Routes", "Booking checklist", "Shikara ride", "School / college", "Photo shoot", "Trip planning"];
+export const TOPIC_MENU = ["Day or overnight", "Honeymoon", "Family trip", "Friends / group", "Team outing", "Celebration", "When to go", "Food on board", "Routes", "Booking checklist", "Shikara ride", "School / college", "Photo shoot"];   // Instagram allows max 13 quick replies; "plan" still reached by typing
 export const TOPIC_MENU_MAP = { "day or overnight": "co", honeymoon: "honey", "family trip": "family", "friends / group": "group", "team outing": "corp", celebration: "party", "when to go": "season", "food on board": "food", routes: "route", "booking checklist": "check", "shikara ride": "shikara", "school / college": "school", "photo shoot": "shoot", "trip planning": "plan" };
 export const TOPIC_LIST = "choosing a day cruise or overnight stay, honeymoon trips, family trips with kids and elders, friends and group trips, team outings, celebrations on a boat, when to go (monsoon, boat races, holidays), food on board, routes, what to ask before booking, shikara rides, school and college trips, photo and video shoots, and planning the whole Alappuzha trip";
 
