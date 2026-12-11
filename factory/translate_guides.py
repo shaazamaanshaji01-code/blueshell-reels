@@ -5,10 +5,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ai_router
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = f"{ROOT}/worker/src/guides_ml.json"
-dump = subprocess.run(["node", "-e", r'''
-const fs=require("fs");let s=fs.readFileSync(process.argv[1],"utf8").replace(/^export default/m,"const __d =").replace(/^import .*$/mg,"");
-s+="\nprocess.stdout.write(JSON.stringify(KEYWORD_REPLY));"; fs.writeFileSync("/tmp/_kr.cjs",s);''', f"{ROOT}/worker/src/index.js"], check=True)
-src = json.loads(subprocess.run(["node", "/tmp/_kr.cjs"], capture_output=True, text=True, check=True).stdout)
+src = json.loads(subprocess.run(["node", "--input-type=module", "-e",   # BlueShell: guides live in worker/src/niche.js (GUIDE_OVERRIDE wins)
+    'const m = await import(process.argv[1]); const r = {}; for (const c of [m.CO, ...Object.values(m.NEWT)]) for (const [k, v] of Object.entries(c.kws)) r[k] = m.GUIDE_OVERRIDE[k] || v[1]; process.stdout.write(JSON.stringify(r));',
+    "file://" + f"{ROOT}/worker/src/niche.js"], capture_output=True, text=True, check=True).stdout)
 have = json.load(open(OUT)) if os.path.exists(OUT) else {}
 todo = [k for k in src if k not in have]
 print(f"{len(src)} guides, {len(have)} done, {len(todo)} to translate")

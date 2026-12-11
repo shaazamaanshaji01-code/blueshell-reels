@@ -1,5 +1,5 @@
 import { dashAlert, dashRoute, dashKey, ingestKey } from "./dash.js";
-import { BRAND, BRAND_NAME, OWN_USERNAME, SHORT_ABOUT, Q_END, CO, NEWT, REEL_SHARE, SOURCES, TOPIC_WORDS, TOPIC_MENU, TOPIC_MENU_MAP, TOPIC_LIST, KW_ML, KW_NOFUZZ, KW_UPPER_IN_LONG } from "./niche.js";
+import { GUIDE_OVERRIDE, BRAND, BRAND_NAME, OWN_USERNAME, SHORT_ABOUT, Q_END, CO, NEWT, REEL_SHARE, SOURCES, TOPIC_WORDS, TOPIC_MENU, TOPIC_MENU_MAP, TOPIC_LIST, KW_ML, KW_NOFUZZ, KW_UPPER_IN_LONG } from "./niche.js";
 import RECORDER from "./recorder.html";
 import GUIDES_ML from "./guides_ml.json";
 import COLLAB_TARGETS from "./collab_targets.json";   // creators the owner DMs for collab posts (6 Dec)   // Malayalam guides, translated by the free AIs (translate-guides workflow)
@@ -1650,7 +1650,7 @@ const LANG_SWITCH = t => /\b(in|to|use|speak|reply in|send in)\s+english\b|\beng
   : /\b(in|to|use|speak|reply in|send in)\s+malayalam\b|\bmalayalam\s+(please|pls|plz|mathi|venam)\b|മലയാളത്തിൽ|മലയാളം മതി/i.test(t) ? "ml" : null;
 function guideFor(kw, lang) { const g = (lang === "ml" && GUIDES_ML[kw]) || KEYWORD_REPLY[kw]; return g && !/Official source:/.test(g) ? g + srcLine(KW_TOPIC[kw], lang === "ml") : g; }
 const KEYWORD_OPENER = Object.fromEntries([CO, ...Object.values(NEWT)].flatMap(c => Object.entries(c.kws).map(([k, v]) => [k, `Hi! 👋 Thanks for your comment. ${v[0]} Tap the button below.`])));
-const KEYWORD_REPLY = Object.fromEntries([CO, ...Object.values(NEWT)].flatMap(c => Object.entries(c.kws).map(([k, v]) => [k, v[1]])));
+const KEYWORD_REPLY = Object.fromEntries([CO, ...Object.values(NEWT)].flatMap(c => Object.entries(c.kws).map(([k, v]) => [k, GUIDE_OVERRIDE[k] || v[1]])));
 
 const PAUSED = [], PAUSED_UNTIL = 0;   // 24 Nov: FSSAI turnover limits / validity changed 1 Apr 2026; built reels quote the old ones. The 01:00 IST factory run drops the old reels; the pause ends 03:00 IST, before the first slot.
 async function postKind(env, what, topic = "co") {

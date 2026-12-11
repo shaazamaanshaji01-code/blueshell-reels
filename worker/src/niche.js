@@ -139,3 +139,200 @@ export const KW_ML = [[/ഹൗസ്\s*ബോട്ട്|ബോട്ട്/, "
   [/over\s*-?\s*night/i, "OVERNIGHT"], [/check\s*-?\s*list/i, "CHECKLIST"], [/honey\s*-?\s*moon/i, "HONEYMOON"]];
 export const KW_NOFUZZ = new Set(["BOAT", "FOOD", "TRIP", "PLAN", "ROUTE", "GROUP", "SHOOT"]);
 export const KW_UPPER_IN_LONG = new Set(["BOAT", "OVERNIGHT", "HONEYMOON", "FAMILY", "GROUP", "CORPORATE", "CELEBRATE", "SEASON", "MONSOON", "FOOD", "ROUTE", "CHECKLIST", "SHIKARA", "TRIP", "SHOOT", "PLAN"]);
+
+// 11 Dec (owner): every guide must be genuinely valuable — richer, practical versions (rules kept: no prices/offers/free,
+// nothing stated as fixed for every boat, no licence talk, no staff). Each stays under ~950 characters for one DM.
+export const GUIDE_OVERRIDE = {
+BOAT: `Here you go! Day cruise, overnight or shikara?
+
+🌤 Day cruise: a few hours on the water, back the same day. Best when you have one day.
+🌙 Overnight: you cruise in the day, the boat stops for the night by the water, you sleep on board and wake up to the backwaters. The calmest way to see it.
+🛶 Shikara: a short ride on a small boat. It can enter narrow village canals where big boats can't go.
+
+💡 Simple rule: half a day free → day cruise or shikara. A full day + night → overnight. Many people do an overnight + a morning shikara.
+📲 Timings and routes differ by boat, so ask and get it on WhatsApp before you pay.
+
+When are you planning to come, and how many of you?`,
+OVERNIGHT: `Here you go! Overnight stay: what to know and ask
+
+⏰ Check-in and check-out times (ask; they differ)
+🌇 Boats usually stop cruising in the evening and stay still for the night, so the best views are in the daytime: board on time
+❄️ AC hours: often only at night, not all day. Ask
+🛏 Bedrooms, the guest limit and the extra-person rule
+🍽 Which meals are included
+🗺 Which areas you will see and where the boat stops for the night
+
+🎒 Pack: ID proof for every adult, mosquito repellent, sunscreen, a light jacket for the AC, phone charger
+📲 Get it all in writing on WhatsApp
+
+When are you planning, and how many of you?`,
+HONEYMOON: `Here you go! Honeymoon houseboat guide
+
+💑 Ask for a private boat just for you two (not shared with others)
+🛏 Ask for a recent video of the bedroom and bathroom
+🌅 Sunset on the water is the best moment: ask when you will be cruising at sunset
+🌙 Overnight gives you the quiet evening and the misty morning; a day cruise misses both
+🎂 Want decoration, a cake or flowers? Ask what they can arrange and what you should bring
+❄️ Ask the AC hours
+📸 Bring a small tripod for couple photos on the deck
+
+📲 Get everything in writing on WhatsApp
+
+Which dates are you planning?`,
+FAMILY: `Here you go! Family houseboat guide
+
+🦺 Life jackets for everyone, including kids' sizes. Ask before you book
+👀 Kids always with an adult near the edges and on the upper deck
+👵 Elders: ask how boarding works (steps, the gap from the jetty) and ask for help
+🚻 A bedroom with an attached toilet is easier for elders at night
+🍚 Ask for mild, less spicy food for kids
+💊 Carry regular medicines, mosquito repellent and snacks for kids
+🌙 Overnight is restful for families: no driving, everyone together
+
+📲 Get the details in writing on WhatsApp
+
+How many adults, kids and elders are coming?`,
+GROUP: `Here you go! Friends / group trip guide
+
+👥 Ask how many people one boat takes. It differs by boat
+🛥 Big group? Ask if one big boat or two boats side by side is better
+🛏 Overnight: count bedrooms and decide who sleeps where before you go
+🎶 Ask the rules for music and noise on board (night rules exist near villages)
+🍗 Agree the food: veg / non-veg count
+🔁 Ask what happens if the group size changes after booking
+👤 Choose one person to deal with the boat team
+
+📲 Get it in writing on WhatsApp
+
+How many of you, and which dates?`,
+CORPORATE: `Here you go! Team outing guide
+
+📅 Day outing (easier) or overnight (for bonding)
+👥 Final headcount + food needs: veg, non-veg, allergies
+🎤 Any talk, games or activity on board? Ask about space and a sound setup
+🧾 Tell them the invoice details your company needs, early
+📍 One boarding point and one reporting time for everyone
+🚌 Plan transport so everyone reaches together; boats can't wait long
+☎️ One contact person on each side
+🦺 Life jackets for all
+
+📲 Get the plan in writing on WhatsApp
+
+How many people, and which dates?`,
+CELEBRATE: `Here you go! Celebrating on a boat
+
+🎂 Ask what they can arrange (decoration, cake, flowers) and what you should bring
+🌅 Plan the surprise for sunset on the water: the best light for photos
+📸 Decide who takes the photos and videos
+🎈 Bring small decorations that won't fly away in the wind
+🕯 Safety: no open flames near cloth or the roof; kids watched on deck
+🍰 Keep the cake cool: ask if there is a fridge on board
+
+📲 Get the plan in writing on WhatsApp
+
+What's the occasion, and which date?`,
+SEASON: `Here you go! Best time to go
+
+❄️ October to March: pleasant weather, the most popular time. Book early, especially for Christmas, New Year and long weekends
+☀️ April and May: hot in the afternoon, mornings and evenings are nicer
+🌧 June to September (monsoon): very green, fewer crowds, rain on and off. Check the IMD forecast (mausam.imd.gov.in)
+🚣 Nehru Trophy boat race: usually the second Saturday of August. Check the announced date; routes and timings can change that day
+
+💡 Any season: early morning and sunset are the best hours on the water
+
+Which month are you thinking of?`,
+MONSOON: `Here you go! Monsoon trip guide
+
+🌿 Why go: fields and coconut palms are at their greenest, fewer crowds, rain on the lake is beautiful
+🌧 Check the IMD forecast (mausam.imd.gov.in) a day or two before
+☂️ Carry an umbrella, light quick-dry clothes, slippers and dry bags for phones
+🦺 Life jackets for everyone; decks get wet, walk slowly
+🗺 Ask if the route or timing changes in heavy rain
+↩️ Ask the cancellation rule for bad weather, in writing
+🦟 Carry mosquito repellent
+
+When are you planning to come?`,
+FOOD: `Here you go! Food on a houseboat
+
+🍽 Ask which meals are included: breakfast, lunch, snacks, dinner
+🥗 Veg, non-veg or both: tell them the count
+🐟 Try the local favourites: karimeen (pearl spot fish), Kerala fish curry, appam with stew, kappa (tapioca)
+🦐 Prawns or crab? Ask if they can arrange it
+👶 Ask for mild food for kids and elders
+⚠️ Tell them any allergy or special diet early
+💧 Ask about drinking water on board
+
+📲 Get the menu in writing on WhatsApp (menus differ by boat)
+
+Veg or non-veg, and how many of you?`,
+ROUTE: `Here you go! What you can see on the backwaters
+
+🌊 Vembanad lake: wide open water, big sky, great sunsets
+🌾 Kuttanad: paddy fields that lie below sea level, farmed behind mud walls. Unique to Kerala
+🏡 Village canals: houses, temples, churches and daily life right by the water
+🐦 Birds: kingfishers, herons and egrets, best in the early morning
+
+🗺 Ask which of these your trip covers and where an overnight boat stops for the night
+🌧 Ask if the route changes in monsoon or on boat race days
+
+Routes differ by boat and day. What would you love to see most?`,
+CHECKLIST: `Here you go! Before you pay, ask:
+
+🎥 A recent video of the actual boat and its name (not only photos)
+📝 What's included, in writing on WhatsApp: meals, AC hours, cruising hours, check-in and check-out
+🛏 Bedrooms, the guest limit and the extra-person rule
+💳 Advance amount, how and to whom you pay, and a receipt
+↩️ Cancellation and refund rule, including weather
+📍 The exact boarding point (Google Maps pin) and a contact number for the day
+🦺 Life jackets for everyone, including kids' sizes
+🪪 Which ID proof to carry for check-in
+
+When are you planning to come?`,
+SHIKARA: `Here you go! Shikara ride guide
+
+🛶 A shikara is a small, low boat: it goes into narrow canals that big houseboats can't enter
+⏱ Ask the duration options and pick what fits your day
+🌅 Early morning (birds, mist, calm water) or before sunset (golden light) are the best times
+🌿 Ask which canals or areas the ride covers
+📸 You sit close to the water: great for photos and videos
+🦺 Life jackets for everyone; keep phones in a pouch
+📍 Ask the exact boarding point
+
+How much time do you have, and how many of you?`,
+TRIP: `Here you go! School / college trip guide
+
+☎️ One organiser as the single contact with the boat team
+🧾 Headcount with ages, and the number of teachers
+🦺 Life jackets for every student, worn on deck
+👀 Students supervised on deck at all times; no one sits on the edge
+📍 One boarding point and a fixed reporting time
+🍱 Food: veg / non-veg count, allergies, drinking water
+🚻 Plan toilet breaks for big groups
+📄 Permission letters and ID as your institution requires
+📚 Learning idea: Kuttanad's below-sea-level farming is a great topic
+
+How many students, and which date?`,
+SHOOT: `Here you go! Shoot planning guide
+
+🌅 Best light: just after sunrise and the hour before sunset; midday light is harsh
+🌫 Misty mornings look magical in winter months
+👗 Ask where you can change outfits on board
+📸 Ask what's allowed for shooting on the boat and on the deck
+🚁 Drone? Check India's drone permission rules (Digital Sky) before you fly
+🔋 Carry spare batteries and power banks
+🦺 Watch your step with gear; keep cameras strapped
+📲 Get the plan in writing on WhatsApp
+
+What kind of shoot, and which date?`,
+PLAN: `Here you go! Alappuzha trip planner
+
+✈️ Flying in: Cochin International Airport is the nearest, about 2 hours by road
+🚆 By train: Alappuzha has its own railway station, close to the boat area
+📍 Most houseboats board around Finishing Point; ask for the exact Google Maps pin
+🕑 Reach well before boarding time
+🎒 Pack: ID for every adult, light cotton clothes, sunscreen, mosquito repellent, a cap
+🏖 Extra day? Alappuzha beach and a morning shikara go well with a boat trip
+🏨 Long trip? Book a stay for the night before or after the boat
+
+Where are you coming from, and which dates?`,
+};
