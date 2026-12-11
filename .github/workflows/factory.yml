@@ -97,3 +97,12 @@ jobs:
       - run: sleep 1800
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: gh workflow run factory.yml -R "${{ github.repository }}" --ref main
+      - name: start the daily report / weekly review if GitHub's timer has not run them
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          R="${{ github.repository }}"; now=$(date -u +%s)
+          last() { gh api "repos/$R/actions/workflows/$1/runs?per_page=1" -q '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"'; }
+          h=$(( (now - $(date -d "$(last ops-monitor.yml)" +%s)) / 3600 )); ist=$(TZ=Asia/Kolkata date +%H)
+          if [ $h -ge 22 ] && [ $ist -ge 8 ]; then gh workflow run ops-monitor.yml -R "$R" --ref main; echo "daily report started"; fi
+          d=$(( (now - $(date -d "$(last weekly-review.yml)" +%s)) / 86400 ))
+          if [ $d -ge 7 ] && [ "$(TZ=Asia/Kolkata date +%u)" = "1" ]; then gh workflow run weekly-review.yml -R "$R" --ref main; echo "weekly review started"; fi
