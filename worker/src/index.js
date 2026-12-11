@@ -623,8 +623,8 @@ function regexLead(thread, topic = "co") {   // no AI: read each answer that fol
     phone, language: /english|ഇംഗ്ലീഷ്/i.test(all) ? "English" : /malayalam|മലയാളം/i.test(all) ? "Malayalam" : "", intent: !phone ? "low" : strong && soon ? "high" : "medium", can_afford_30k: strong ? "likely" : "unclear", reason: "Summary made without AI; open the chat for details" };
 }
 const LEAD_SCHEMA = {   // BlueShell 11 Dec: houseboat trip details (field names kept so the lead board still works)
-  co: `{"business":"one short English line: the trip they want (day cruise / overnight / honeymoon / family / group / office / shikara etc.)","founders":"","nri":false,"traction":"people: adults, kids, elders, as they said","timeline":"trip dates or month, as they wrote it","phone":"","language":"","best_time":"when they said to call, as they wrote it","location":"where they are coming from, if said","occasion":"birthday/anniversary etc. if said"}`,
-  ...Object.fromEntries(Object.keys(NEWT).map(t => [t, `{"business":"one short English line: the trip they want (day cruise / overnight / honeymoon / family / group / office / shikara etc.)","founders":"","nri":false,"traction":"people: adults, kids, elders, as they said","timeline":"trip dates or month, as they wrote it","phone":"","language":"","best_time":"when they said to call, as they wrote it","location":"where they are coming from, if said","occasion":"birthday/anniversary etc. if said"}`])),
+  co: `{"business":"one short English line: the trip they want (day cruise / overnight / honeymoon / family / group / office / shikara etc.)","founders":"","nri":false,"traction":"people: adults, kids, elders, as they said","timeline":"trip dates or month, as they wrote it","phone":"","language":"","best_time":"when they said to call, as they wrote it","location":"where they are coming from, if said","occasion":"birthday/anniversary etc. if said","intent":"high|medium|low","can_afford_30k":"likely|unclear|unlikely","reason":""}`,
+  ...Object.fromEntries(Object.keys(NEWT).map(t => [t, `{"business":"one short English line: the trip they want (day cruise / overnight / honeymoon / family / group / office / shikara etc.)","founders":"","nri":false,"traction":"people: adults, kids, elders, as they said","timeline":"trip dates or month, as they wrote it","phone":"","language":"","best_time":"when they said to call, as they wrote it","location":"where they are coming from, if said","occasion":"birthday/anniversary etc. if said","intent":"high|medium|low","can_afford_30k":"likely|unclear|unlikely","reason":""}`])),
   legal: `{"business":"2 short lines in English: what went wrong and what they want","founders":"","nri":false,"traction":"","timeline":"","phone":"","language":"","best_time":"when they said to call"}`,
 };
 async function extractLead(env, thread, topic = "co") {
@@ -1501,7 +1501,7 @@ async function handleWebhook(env, body) {
         await kvPut(env, mk, meta);
       }
       const kw = m[1].toUpperCase();
-      if (ch.value.from?.id && !(await claimOnce(env, `kwc:${ch.value.from.id}:${ch.value.media?.id}:${kw}`, 86400))) { await log(env, `@${who} repeated ${kw} on the same post: answered once`); continue; }
+      if (ch.value.from?.id && !VOICE_TEST.has(who) && !(await claimOnce(env, `kwc:${ch.value.from.id}:${ch.value.media?.id}:${kw}`, 86400))) { await log(env, `@${who} repeated ${kw} on the same post: answered once`); continue; }
       try {
         // Until Meta lets the app read incoming DMs (flag dm_inbound), the one private reply carries the whole resource + the callback form.
         const inbound = await env.STATE.get("dm_inbound");
