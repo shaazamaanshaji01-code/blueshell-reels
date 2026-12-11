@@ -1,3 +1,4 @@
+import { dashAlert, dashRoute, dashKey, ingestKey } from "./dash.js";
 import { BRAND, BRAND_NAME, OWN_USERNAME, SHORT_ABOUT, Q_END, CO, NEWT, REEL_SHARE, SOURCES, TOPIC_WORDS, TOPIC_MENU, TOPIC_MENU_MAP, TOPIC_LIST, KW_ML, KW_NOFUZZ, KW_UPPER_IN_LONG } from "./niche.js";
 import RECORDER from "./recorder.html";
 import GUIDES_ML from "./guides_ml.json";
@@ -207,19 +208,8 @@ const realWords = t => normKw(t).split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w
 async function log(env, msg) {
   const l = await kv(env, "log", []); l.unshift(`${IST().toISOString().slice(0, 16)} ${msg}`); await kvPut(env, "log", l.slice(0, 300));
 }
-async function discord(env, content, ping = false) {   // ping = @everyone, so the phone shows a notification
-  if (!env.DISCORD_WEBHOOK) return;
-  // 6 Dec (owner): long messages go as numbered parts split at line breaks, never cut off
-  const text = (ping ? "@everyone " : "") + String(content), P = []; let cur = "";
-  for (let line of text.split("\n")) {
-    while (line.length > 1900) { const c = line.lastIndexOf(" ", 1900) > 950 ? line.lastIndexOf(" ", 1900) : 1900; if (cur) { P.push(cur); cur = ""; } P.push(line.slice(0, c)); line = line.slice(c).trimStart(); }
-    if (cur.length + line.length + 1 > 1900) { P.push(cur); cur = line; } else cur = cur ? cur + "\n" + line : line;
-  }
-  if (cur) P.push(cur);
-  for (let i = 0; i < P.length; i++) {
-    const body = { content: (P.length > 1 ? `(${i + 1}/${P.length}) ` : "") + P[i], ...(ping && i === 0 ? { allowed_mentions: { parse: ["everyone"] } } : { allowed_mentions: { parse: [] } }) };
-    try { await fetch(env.DISCORD_WEBHOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); } catch {}
-  }
+async function discord(env, content, ping = false) {   // 11 Dec (owner): no Discord; alerts go to the private dashboard (+ push)
+  try { await dashAlert(env, content, ping); } catch (e) { await log(env, `dash alert failed: ${e.message}`); }
 }
 async function alertOnce(env, tag, content) {   // at most one Discord alert per tag per IST day
   const k = `alert:${tag}:${IST().toISOString().slice(0, 10)}`;
@@ -2002,8 +1992,11 @@ export default {
       if (req.method === "POST") { const r = await leadAction(env, id, form); return leadPage(env, id, k, `<div class="card ${r.ok ? "ok" : "bad"}">${r.msg}</div>`); }
       return leadPage(env, id, k);
     }
+    if (u.pathname === "/dash" || u.pathname.startsWith("/dash/")) return dashRoute(req, env, u, { boardLink: async () => `/leads/board?k=${await leadToken(env, "board")}` });
+    if (u.pathname === "/setup/links" && env.ADMIN_KEY && u.searchParams.get("key") === env.ADMIN_KEY)   // one-time: the owner's links
+      return json({ dashboard: `${u.origin}/dash?k=${await dashKey(env)}`, ingest_for_DISCORD_WEBHOOK_secret: `${u.origin}/dash/ingest?k=${await ingestKey(env)}`, leads_board: `${u.origin}/leads/board?k=${await leadToken(env, "board")}` });
     if (u.pathname === "/public/posted") return json([...Object.keys(await kv(env, "posted", {})), ...Object.keys(await kv(env, "stories", {}))]); // builder reads this to know stock (reels, carousels, stories)
-    if (u.searchParams.get("key") !== env.ADMIN_KEY) return new Response("rl-kerala autopilot", { status: 200 });
+    if (u.searchParams.get("key") !== env.ADMIN_KEY) return new Response("blueshell autopilot", { status: 200 });
     if (u.pathname === "/status") return json({ weights: await kv(env, "weights", null), posted: Object.keys(await kv(env, "posted", {})).length, log: (await kv(env, "log", [])).slice(0, 60) });
     if (u.pathname === "/leads") return json(await kv(env, "leads", {}));
     if (u.pathname === "/reset/test") {   // wipe log, chats, people, engagement counters and leads (keeps posting history)
