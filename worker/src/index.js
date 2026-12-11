@@ -94,10 +94,12 @@ async function reelMaxPlan(env, day) {
   const rsOn = (await env.STATE.get("reply_stories")) === "on" ? 1 : 0;   // the daily reply story (5 Dec) takes one reel slot
   total = Math.min(total, qt - 1 - NEWS_SLOTS - 1 - tipsN - rsOn);   // keep reels + tips + news + the daily shout-out post + 1 spare under Instagram's limit
   let left = total;   // pass 1: each topic its share, limited by stock; pass 2: hand leftovers to topics with stock, co first
-  for (const t of live) { const n = Math.min(Math.floor(total * (REEL_SHARE[t] || 0)), avail[t]); plan[t].reel = n; left -= n; }
+  const CN = await kv(env, "council", {}); const tw = CN.topic_weights || {};   // monthly AI council decision (bounded 0.7-1.3)
+  const shr = Object.fromEntries(live.map(t => [t, (REEL_SHARE[t] || 0) * (tw[t] || 1)])), ssum = Object.values(shr).reduce((a, b) => a + b, 0) || 1;
+  for (const t of live) { const n = Math.min(Math.floor(total * shr[t] / ssum), avail[t]); plan[t].reel = n; left -= n; }
   const order = ["co", ...live.filter(x => x !== "co")]; let moved = true;   // leftovers one at a time, round-robin over topics that still have stock
   while (left > 0 && moved) { moved = false; for (const t of order) if (plan[t] && left > 0 && plan[t].reel < avail[t]) { plan[t].reel++; left--; moved = true; } }
-  const P = { cap: total, quota_total: qt, mode: "reel-max", stages: {}, plan, news: NEWS_SLOTS, total: total - left, tips: live.filter(t => plan[t].tip).length, stock: avail };
+  const P = { cap: total, quota_total: qt, mode: "reel-max", stages: {}, plan, news: NEWS_SLOTS, total: total - left, tips: live.filter(t => plan[t].tip).length, stock: avail, hw: CN.hour_weights && Object.keys(CN.hour_weights).length ? CN.hour_weights : null };
   if (Object.values(avail).some(v => v > 0)) await kvPut(env, ck, P);   // never freeze an empty day: first reels must post the same day they are built
   return P;
 }
@@ -127,7 +129,7 @@ function slotsFor(P) {   // P = planDay result (or one stage, old style). Feed p
    _u = multi, storyMin = out.map(([h, m]) => h * 60 + m); let last = -99;
   const gap = tot > 40 ? 8 : 11, clear = tot > 40 ? 4 : 12;
   feed.forEach((f, k) => {
-    let m = Math.round(start + (end - start) * (k + 0.5) / tot);
+    let m = P.hw ? hwMinute(P.hw, (k + 0.5) / tot) : Math.round(start + (end - start) * (k + 0.5) / tot);   // council hour weights bend the spread toward the hours that worked
     while (storyMin.some(x => Math.abs(x - m) < clear) || m - last < gap) m++;
     last = m; out.push([Math.floor(m / 60), m % 60, f.k, f.t]);
   });
@@ -261,7 +263,8 @@ async function postReel(env, topic = "co", want = "reel") {
   if (!avail.length) { await env.STATE.put("owed", String(Math.min(20, +(await env.STATE.get("owed") || 0) + 1))); await log(env, `NO STOCK: ${topic} reel library empty (owed, posts as soon as reels exist)`); await alertOnce(env, "noreel_" + topic, `⚠️ [${L}] Reel library is empty. Nothing to post. Check the factory on GitHub.`); return; }
   if (avail.length < 8 && IST().getUTCHours() === 7 && IST().getUTCMinutes() < 30) await alertOnce(env, "lowreel_" + topic, `⚠️ [${L}] Reel backup is low: ${avail.length} left. The refill task writes more scripts automatically.`);
   const recent = Object.values(posted).filter(p => topicOf(p) === topic).sort((a, b) => b.t - a.t).slice(0, 2);
-  const score = i => (w?.kind?.[i.kind] ?? 1) * (w?.segment?.[i.segment] ?? 1) * (recent.some(r => r.kind === i.kind) ? 0.5 : 1) * (0.8 + Math.random() * 0.4);
+  const CN = await kv(env, "council", {});
+  const score = i => (w?.kind?.[i.kind] ?? 1) * (w?.segment?.[i.segment] ?? 1) * (CN.kind_weights?.[i.kind] ?? 1) * (CN.scene_weights?.[i.scene] ?? 1) * (CN.segment_weights?.[i.segment] ?? 1) * (recent.some(r => r.kind === i.kind) ? 0.5 : 1) * (0.8 + Math.random() * 0.4);
   // A/B start (23 Nov): a topic's first cartoon (toon) reel goes out at that topic's first reel slot after it is built
   const firstToon = !Object.values(posted).some(p => p.kind === "toon" && topicOf(p) === topic) && avail.find(i => i.kind === "toon");
   // 10 Dec: same for the new 2D desk reels (two people at a desk): a topic's first one goes out at its next reel slot, then the normal mix
@@ -284,7 +287,9 @@ async function publishReel(env, it, topic, m, posted) {
   // adaptive daily cap: starts at TRIAL_DAY, +1 every 2 clean days (max 8); a cap error cuts it by 2 (min 2)
   const tcap = await kv(env, "trial_cap", { n: TRIAL_DAY, t: Date.now() });
   if (Date.now() - tcap.t > 2 * 864e5) { tcap.n = Math.min(8, tcap.n + 1); tcap.t = Date.now(); await kvPut(env, "trial_cap", tcap); }
-  const asTrial = !forceNormal && !trialOff && tn < tcap.n && !it.collab?.length && !["news", "opportunity", "correction", "thanks"].includes(it.theme) && (tn === 0 || Math.random() < TRIAL_SHARE);   // the day's first reel always tries trial; news goes to followers too
+  const bucket = (h => `${String(Math.floor(h / 3) * 3).padStart(2, "0")}-${String(Math.floor(h / 3) * 3 + 3).padStart(2, "0")}h`)(IST().getUTCHours());
+  const CNt = (await kv(env, "council", {})).trial_hours || [];
+  const asTrial = !forceNormal && !trialOff && (!CNt.length || CNt.includes(bucket)) && tn < tcap.n && !it.collab?.length && !["news", "opportunity", "correction", "thanks"].includes(it.theme) && (tn === 0 || Math.random() < TRIAL_SHARE);   // the day's first reel always tries trial; news goes to followers too
   let c;
   try { c = await graph(env, `${env.IG_USER_ID}/media`, asTrial ? { ...p, trial_params: JSON.stringify({ graduation_strategy: "SS_PERFORMANCE" }) } : p); }
   catch (e) {
@@ -2360,4 +2365,12 @@ async function catchUp(env) {
   await env.STATE.put("owed", String(owed - 1));
   await log(env, `catch-up: posting an owed reel (${owed - 1} still owed)`);
   return postReel(env, topicOf(it));
+}
+
+// council hour weights (8 three-hour buckets) -> minute of the day at quantile q of the weighted day
+function hwMinute(hw, q) {
+  const B = ["00-03h", "03-06h", "06-09h", "09-12h", "12-15h", "15-18h", "18-21h", "21-24h"].map(b => Math.max(0.1, +(hw[b] ?? 1)));
+  const tot = B.reduce((a, b) => a + b, 0); let acc = 0;
+  for (let i = 0; i < 8; i++) { const nx = acc + B[i] / tot; if (q <= nx) return Math.min(1435, Math.round(i * 180 + 180 * (q - acc) / (B[i] / tot))); acc = nx; }
+  return 1435;
 }

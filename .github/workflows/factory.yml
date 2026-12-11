@@ -106,3 +106,6 @@ jobs:
           if [ $h -ge 22 ] && [ $ist -ge 8 ]; then gh workflow run ops-monitor.yml -R "$R" --ref main; echo "daily report started"; fi
           d=$(( (now - $(date -d "$(last weekly-review.yml)" +%s)) / 86400 ))
           if [ $d -ge 7 ] && [ "$(TZ=Asia/Kolkata date +%u)" = "1" ]; then gh workflow run weekly-review.yml -R "$R" --ref main; echo "weekly review started"; fi
+          dl=$(( (now - $(date -d "$(last data-council.yml)" +%s)) / 3600 )); H=$(TZ=Asia/Kolkata date +%H); DOM=$(TZ=Asia/Kolkata date +%d); DOW=$(TZ=Asia/Kolkata date +%u)
+          C=no; if [ "$DOW" = "3" ] && [ "$DOM" -le 7 ] && ! gh api "repos/$R/contents/data/decisions/$(TZ=Asia/Kolkata date +%Y-%m)-debate.json" >/dev/null 2>&1; then C=yes; fi   # first Wednesday of the month
+          if [ $dl -ge 20 ] && [ $H -ge 4 ] || [ $C = yes ]; then gh workflow run data-council.yml -R "$R" --ref main -f council=$C; echo "data log started (council=$C)"; fi

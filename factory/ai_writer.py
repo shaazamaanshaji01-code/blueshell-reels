@@ -4,6 +4,12 @@ for short 3D reels and tips that follow the same rules as ops/scheduled_tasks/re
 bank/<topic>/batch_aiNN.py, runs check_bank, and keeps only scripts that pass. Usage:
   python3 factory/ai_writer.py [--target 60] [--per-call 6] [--topics raise,deck] [--dry]
 """
+# 11 Dec (owner): on council day (first Wednesday of the month, IST) the free AIs rest from script writing so their daily quota goes to the debate
+import datetime as _dt
+_t = _dt.datetime.utcnow() + _dt.timedelta(hours=5, minutes=30)
+if _t.isoweekday() == 3 and _t.day <= 7 and __name__ == "__main__":
+    print("council day: script writing paused today"); raise SystemExit(0)
+
 import os, re, sys, json, glob, argparse, subprocess, random, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import topics, ai_router, desk, voice
@@ -45,6 +51,10 @@ HARD RULES (a script that breaks any of them is thrown away):
 - Captions: cap_ml (Malayalam), cap_en (English), cap_mg (Manglish: Malayalam in English letters). Each 2-3 specific sentences, the last one a short question to the viewer. No hashtags, no emojis, no prices.
 - theme: "crm" (a real-life situation), "faq" (a common question or myth) or "new" (something people don't know yet). For a tip script use theme "tip" and a hook that starts with a number list like "3 കാര്യം:".
 Return JSON only: {"scripts": [{"segment": <one of SEGMENTS>, "scene": <one of SCENES>, "theme": "...", "hook": "...", "lines": ["...","...","...","..."], "end": "...", "cta": 0 or 1, "cap_ml": "...", "cap_en": "...", "cap_mg": "..."}]}"""
+try:   # 11 Dec: style notes from the monthly AI council (data/decisions/latest.json), learned from 30 days of real numbers
+    _notes = json.load(open(os.path.join(os.path.dirname(__file__), "..", "data", "decisions", "latest.json"))).get("style_notes") or []
+    if _notes: RULES += "\nLearned from last month's numbers (follow these):\n- " + "\n- ".join(_notes)
+except Exception: pass
 
 def facts(t):
     f = getattr(topics, "FACTS_" + t.upper(), "")
