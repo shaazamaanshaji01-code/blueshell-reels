@@ -72,7 +72,7 @@ const live_ = i => !i.expires || i.expires >= todayIST();   // a news item is ne
 // 29 Nov review: API limit is 50 posts / 24 h, so tips (list, ~108 reach, 3.7 s, 0 breakouts in 87) took ~25% of the slots; every 3rd day per topic now.
 const TIP_EVERY = 3;
 async function reelMaxPlan(env, day) {
-  const ck = `plan2:${day}`; const cached = await kv(env, ck, null); if (cached) return cached;   // frozen once a day so slot times never move
+  const ck = `plan2:${day}`; const cached = await kv(env, ck, null); if (cached && Object.values(cached.plan || cached).some(x => x && x.reel > 0)) return cached;   // an empty plan (made before stock existed) is rebuilt; frozen once a day so slot times never move
   // BlueShell (owner, 11 Dec): reels only, ramp from go-live (KV start_day, set on the first posting day) to Instagram's real limit.
   let sd = await env.STATE.get("start_day"); if (!sd) { sd = day; await env.STATE.put("start_day", sd); }
   const age = Math.floor((Date.parse(day) - Date.parse(sd)) / 86400e3);
