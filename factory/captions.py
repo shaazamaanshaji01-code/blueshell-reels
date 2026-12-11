@@ -122,7 +122,7 @@ def _pick(xs, key): return xs[zlib.crc32(key.encode()) % len(xs)]
 
 def hashtags(item_id, base, segment, topic="co"):
     extra = H_EXTRA_T.get(topic, H_EXTRA)
-    tags = [CORE.get(topic, CORE["co"]), _pick(H_LOCAL, item_id + "l"), _pick(H_TOPIC.get(base, extra), item_id + "t"), H_SEG.get(segment, "#entrepreneur")]
+    tags = [CORE.get(topic, CORE["co"]), _pick(H_LOCAL, item_id + "l"), _pick(H_TOPIC.get(base, extra), item_id + "t"), H_SEG.get(segment, "#keralabackwaters")]
     tags = list(dict.fromkeys(tags))
     for x in [_pick(extra, item_id + "x")] + extra + H_EXTRA:
         if len(tags) >= 5: break
