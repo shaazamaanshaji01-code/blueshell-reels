@@ -82,7 +82,14 @@ def build(s, out, seed=0):
     for i, (who, cam, txt) in enumerate(s["lines"]):
         w = say(txt, VOICE[who]); vd = wav_len(w); wavs.append((t, w))
         segs.append(dict(kind="line", who=who, cam=cam, txt=txt, t0=t, t1=t + vd + 0.12, vd=vd)); t += vd + 0.12
-    t_end = t; DUR = t_end + 2.4   # 3 Dec: 4.5 s still end card cut watch-time %
+    # BlueShell 11 Dec (owner): a spoken call to action as the last line (the keyword itself is on screen; the voice says what to do)
+    try:
+        sub = " ".join(str(s["cta"][1]).split("\n")[1:]).strip() or "ടിപ്സ് DM-ൽ അയച്ചുതരാം"
+        ctxt = f"സ്ക്രീനിലെ വാക്ക് താഴെ കമന്റ് ചെയ്യൂ. {sub}."
+        w = say(ctxt, VOICE["V"]); vd = wav_len(w); wavs.append((t, w))
+        segs.append(dict(kind="line", who="V", cam="wide", txt=f"{s['cta'][0]} എന്ന് കമന്റ് ചെയ്യൂ. {sub}", t0=t, t1=t + vd + 0.12, vd=vd)); t += vd + 0.12
+    except Exception as e: print("spoken CTA skipped:", e, flush=True)
+    t_end = t; DUR = t_end + 3.6   # 11 Dec (owner): closing screen held longer so people can read the keyword
     # traffic plan varies per reel
     TR = []; tt0 = rng.uniform(1.5, 4) if MOV else 1e9
     while tt0 < DUR:
