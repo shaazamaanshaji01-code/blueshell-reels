@@ -1,7 +1,7 @@
 # BlueShell growth plan (owner, 11 Dec 2026)
 
 GOAL: at least 20 conversions a month (a conversion = a booking; the owner taps "Closed" on the lead page in the dashboard).
-To get there: about 80 leads a month (leads = people who shared a phone number), assuming about 1 booking in 4 leads.
+To get there: at least 5 leads a day (150 a month), stretch 10 a day (300 a month). Leads = people who shared a phone number.
 The daily monitor and weekly review re-check the real close rate and adjust the lead target once real numbers exist.
 
 Rules the free-AI jobs follow (no Claude needed):

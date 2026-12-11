@@ -21,7 +21,7 @@ def past_values(label, n=8):
 
 def performance(posts, ts, now, notes, issues):
     """5 Dec, owner: daily goal tracking and safe automatic optimisation, free AIs only (no Claude).
-    Goal (BlueShell, owner 11 Dec): at least 20 conversions (bookings marked Closed on the lead page) a month; about 80 leads a month feed that. Daily actions (all reversible): behind-target topics written first (bank/PRIORITY.json),
+    Goal (BlueShell, owner 11 Dec): at least 20 conversions (bookings marked Closed on the lead page) a month; at least 5 leads a day (150 a month), stretch 10 a day. Daily actions (all reversible): behind-target topics written first (bank/PRIORITY.json),
     writing lessons refreshed when reach or watch time drops, and a free-AI diagnosis with today's focus."""
     import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import weekly_review as W
@@ -31,7 +31,7 @@ def performance(posts, ts, now, notes, issues):
     act = len({p.get("topic") for p in L(0, 30)}); goal = W.TARGET * max(1, act)
     proj = round(l7 * 30 / 7)
     goal = W.LEADS_TARGET
-    out.append(f"Leads: {l1} today, {l7} in 7 days, {l30} in 30 days. Lead goal {goal}/30 days (for {W.CONVERSIONS_TARGET} bookings). On the 7-day pace: ~{proj}/30 days = {proj * 100 // max(1, goal)}% of the lead goal.")
+    out.append(f"Leads: {l1} today, {l7} in 7 days, {l30} in 30 days. Lead goal {goal}/30 days (5 a day; stretch {W.LEADS_STRETCH}) (for {W.CONVERSIONS_TARGET} bookings). On the 7-day pace: ~{proj}/30 days = {proj * 100 // max(1, goal)}% of the lead goal.")
     try:
         oc = (get(B + "/public/insights") or {}).get("outcomes_by_topic") or {}
         closed = sum((v or {}).get("closed", 0) for v in oc.values()); allL = sum(sum((v or {}).values()) for v in oc.values())
