@@ -3,10 +3,11 @@
 import fs from "fs";
 const src = fs.readFileSync(new URL("../src/index.js", import.meta.url), "utf8").replace(/^export default/m, "const __d =").replace(/^import RECORDER from .*$/m, "const RECORDER = \"\";").replace(/^import GUIDES_ML from .*$/m, "const GUIDES_ML = {};").replace(/^import COLLAB_TARGETS from .*$/m, "const COLLAB_TARGETS = [];")
   + "\nexport { uniqueKw, matchKeyword, KW_TOPIC, KEYWORDS, KEYWORD_REPLY, KEYWORD_OPENER, TOPICS, BOT, NEXT };\n";
-fs.writeFileSync("/tmp/_kwtest.mjs", src);
+const OUT = new URL("../src/_kwtest.mjs", import.meta.url);
+fs.writeFileSync(OUT, src);
 const man = JSON.parse(fs.readFileSync(process.argv[2] || "manifest.json", "utf8"));
 globalThis.fetch = async () => ({ ok: true, json: async () => man, text: async () => "" });
-const m = await import("/tmp/_kwtest.mjs");
+const m = await import(OUT.href); fs.unlinkSync(OUT);
 const env = { STATE: { get: async () => null, put: async () => {} }, LIB_BASE: "x" };
 const map = man.kwmap || {}, T = m.KW_TOPIC;
 const posts = ["none", ...new Set(Object.values(map).map(v => v.item))].slice(0, 400);
@@ -23,7 +24,7 @@ for (const k of m.KEYWORDS) {
   for (const v of variants) for (const p of (v === k ? posts : posts.slice(0, 40)).filter(p => !ownPost.has(p))) { const r = await resolve(v, p); if (T[r] !== t) { fails.push(`"${v}" on ${p} -> ${r || "nothing"} (${T[r]}), expected ${t}`); break; } }
 }
 for (const [w, v] of Object.entries(map)) { const r = await resolve(w, v.item); if (T[r] !== T[v.base]) fails.push(`own keyword ${w} on its post ${v.item} -> ${r}, expected ${v.base}`); }
-const phrases = { "co-founder": "cfa", "co founder agreement": "cfa", "trade mark": "tm", "pitch deck": "deck", "term sheet": "inv", "cap table": "cap", "project report": "dpr", "data room": "dr", "working capital": "fundfit", "pre seed": "raise", "offer letter": "staff", "red flag": "clause", "go to market": "gtm", "first sale": "gtm", "payment gateway": "pg", "sweat equity": "sweat", "pricing": "price", "how to price": "price", "profit margin": "price", "b2b deal": "b2b", "business deal": "b2b", "memorandum of understanding": "b2b", "mou": "b2b", "hiring": "hire", "interview": "hire", "internship": "intern", "apprentice": "intern", "posh": "team", "full and final settlement": "team", "offer letter check": "jobsafe", "pf check": "jobsafe" };
+const phrases = { "honey moon": "honey", "over night": "co", "check list": "check", "house boat": "co" };
 for (const [p, t] of Object.entries(phrases)) for (const item of posts.slice(0, 60)) { const r = await resolve(p, item); if (T[r] !== t) { fails.push(`"${p}" on ${item} -> ${r}, expected ${t}`); break; } }
 console.log(fails.length ? `KEYWORD TEST FAILED (${fails.length}):\n` + fails.slice(0, 80).join("\n") : `keyword test OK: ${m.KEYWORDS.length} keywords, ${Object.keys(map).length} own keywords, ${posts.length} posts`);
 process.exit(fails.length ? 1 : 0);

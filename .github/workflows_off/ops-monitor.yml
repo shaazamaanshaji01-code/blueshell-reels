@@ -18,7 +18,7 @@ jobs:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
-      CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+      CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
       CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
       AI_USAGE_FILE: /tmp/ai_usage.json
     steps:

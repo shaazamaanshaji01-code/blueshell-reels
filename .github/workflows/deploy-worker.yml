@@ -21,8 +21,8 @@ jobs:
         working-directory: worker
         run: |
           npm i -g wrangler@latest >/dev/null 2>&1
-          ID=$(wrangler kv namespace list | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s.slice(s.indexOf("[")));const n=l.find(x=>x.title.includes("rl-kerala-state"));console.log(n?n.id:"")})')
-          if [ -z "$ID" ]; then ID=$(wrangler kv namespace create rl-kerala-state | grep -oE '[0-9a-f]{32}' | head -1); fi
+          ID=$(wrangler kv namespace list | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const l=JSON.parse(s.slice(s.indexOf("[")));const n=l.find(x=>x.title.includes("blueshell-state"));console.log(n?n.id:"")})')
+          if [ -z "$ID" ]; then ID=$(wrangler kv namespace create blueshell-state | grep -oE '[0-9a-f]{32}' | head -1); fi
           sed -i "s/__KV_ID__/$ID/" wrangler.toml
       - name: Deploy
         working-directory: worker
@@ -33,11 +33,10 @@ jobs:
         working-directory: worker
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           [ -n "$GEMINI_API_KEY" ] && printf '%s' "$GEMINI_API_KEY" | wrangler secret put GEMINI_API_KEY || true
-          printf '%s' "$IG_TOKEN" | wrangler secret put IG_TOKEN
-          printf '%s' "$DISCORD_WEBHOOK" | wrangler secret put DISCORD_WEBHOOK
-          KEY="rlk-$(echo -n "admin$IG_TOKEN" | sha256sum | cut -c1-32)"
+          [ -n "$IG_TOKEN" ] && printf '%s' "$IG_TOKEN" | wrangler secret put IG_TOKEN || echo "IG_TOKEN not set yet (added after the Meta step)"
+          KEY="bsk-$(echo -n "admin$CLOUDFLARE_API_TOKEN" | sha256sum | cut -c1-32)"
           printf '%s' "$KEY" | wrangler secret put ADMIN_KEY
+          echo "::add-mask::$KEY"
