@@ -869,7 +869,7 @@ async function bumpPost(env, item, field, n = 1) {        // live engagement cou
 // Someone who only commented cannot be DM'd a second time, so they get one public reply under their comment instead.
 const NUDGE_AT = [2, 9, 22].map(h => h * 3600e3), NUDGE_GAP = 3 * 3600e3, NUDGE_MAX_TOTAL = 6, NUDGE_COMMENT_AT = 1 * 3600e3;
 const NUDGE_OPEN = [
-  "Hi 👋 your {noun} chat is still open.",
+  "Hi 👋 our chat about {noun} is still open.",
   "Hi 🙂 no rush, one quick reply is enough.",
   "Last check 🙏 reply anytime to continue.",
 ];
@@ -917,7 +917,12 @@ const NUDGE_LEGAL = {   // gentle, no sales question: people in a dispute only g
     "തിരക്കില്ല 🙏 WhatsApp number ആയാലും മതി. അല്ലെങ്കിൽ 944-786-7927-ൽ വിളിക്കൂ.",
     "Last message 🙏 എപ്പോൾ വേണമെങ്കിലും reply ചെയ്യൂ, ഞങ്ങൾ വിളിക്കാം."],
 };
-function nudgeText(thread, meta, n) {   // check-in line + the exact step they stopped on, so a reply continues the normal flow
+function nudgeText(thread, meta, n) {   // wrapper (11 Dec): a check-in that asks for the number also gives the owner's direct line
+  const r = nudgeText0(thread, meta, n);
+  if (r && /\b(phone|number)\b|നമ്പർ|ഫോൺ/i.test(r.text) && !/944-786-7927/.test(r.text)) r.text += meta?.lang === "ml" ? "\nവേഗം സംസാരിക്കാൻ നേരിട്ട് വിളിക്കാം: 📞 944-786-7927" : "\nOr call us directly: 📞 944-786-7927";
+  return r;
+}
+function nudgeText0(thread, meta, n) {   // check-in line + the exact step they stopped on, so a reply continues the normal flow
   const lastA = [...thread].reverse().find(m => m.role === "assistant")?.content || "";
   if (/will call you|വിളിക്കും/i.test(lastA)) return null;                       // flow already finished
   if (meta?.ended || (!/\?/.test(lastA) && /take care|have a (great|nice|good|lovely) day|nice chatting|good ?bye|\bbye\b|നല്ലൊരു ദിവസം/i.test(lastA))) return null;   // 3 Dec: the chat ended with a goodbye
