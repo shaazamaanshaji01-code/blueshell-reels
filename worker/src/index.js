@@ -478,7 +478,7 @@ Goal: qualify the lead by asking, one at a time:
 ${c.qs.map((q, i) => `${i + 1}) ${q}`).join(" ")} 5) their phone number, 6) preferred language for the call (Malayalam or English) together with the best time to call and, if they live outside India, the country (one question).
 When you have all six, thank them and say a team member will call. Output only the reply text.`;
 const BOT = { ...Object.fromEntries(Object.entries(NEWT).map(([t, c]) => [t, () => ({ sys: botFor(c), fq: [...c.qs, ...Q_END] })])), co: () => ({ sys: botFor(CO), fq: [...CO.qs, ...Q_END] }),
-  legal: () => ({ sys: BOT_LEGAL, fq: ["Sorry to hear what you're going through 🙏 Our team works with lawyers and can connect you with one to look at your case. Could you share a phone number so our team or the lawyer can call you?", Q_END[1], Q_END[2]] }) };
+  legal: () => ({ sys: BOT_LEGAL, fq: ["Sorry to hear this 🙏 Our owner will call you personally to sort it out. Please share your phone number. You can also call him directly: 📞 944-786-7927.", Q_END[1], Q_END[2]] }) };
 // ---- reply in the person's language (owner, 27 Nov: a Malayalam-script writer got English replies) ----
 const MANGLISH = /\b(enik+|enikk?u|venam|venda|undo|und|illa|alle|aano|ano|aanu|njan|njangal|ningal|ningalk+|entha|enthu|engane|ethra|onnu|patto|pattumo|pattum|kittum|kitti|sheri|shari|cheyyan|cheyth?u|cheyyam|cheyyamo|ariyilla|ariyan|paranju|parayamo|parayo|kodukk?an|ivide|avide|ippo|ippol|chetta|chechi|machane|saare|saar|alla|aayi|aakum|vendi)\b/i;
 function langOf(thread, prev = null) {   // "ml" (Malayalam script) | "mg" (Manglish) | "en", from the person's own messages; the latest wins when it has 4+ words, a short one ("LLP", "Please reply sir", a number) keeps the chat's language
@@ -490,8 +490,8 @@ function langOf(thread, prev = null) {   // "ml" (Malayalam script) | "mg" (Mang
 }
 const LANG_LINE = {
   ml: "Language: the person writes in Malayalam script, so reply ONLY in Malayalam script, in simple spoken-style Malayalam (like a friendly Kerala person on chat, not formal or literary). Common English words may stay in English (LLP, GST, company, phone number, WhatsApp, call, team, lawyer).",
-  mg: "Language: the person writes in Manglish (Malayalam in English letters). Reply in simple Manglish the same way, or in simple English if unsure. Never switch to Malayalam script.",
-  en: "Language: reply in simple, friendly English.",
+  mg: "Language: the person writes in Manglish (Malayalam in English letters). Reply in simple Manglish the same way, or in very simple English (short sentences, common words) if unsure. Never switch to Malayalam script.",
+  en: "Language: reply in VERY simple English that a person with basic school English understands: short sentences (max 12 words), common everyday words, no idioms, no slang, no difficult words (say 'boat' not 'vessel', 'ask' not 'enquire').",
 };
 const FQ_ML = {   // Malayalam versions of the fixed fallback questions (other topics' own questions are still English-only)
   "What does your business do? Tell us in a line or two.": "എന്താണ് നിങ്ങളുടെ business? ഒന്നോ രണ്ടോ വരിയിൽ പറയാമോ?",
@@ -501,8 +501,8 @@ const FQ_ML = {   // Malayalam versions of the fixed fallback questions (other t
   [Q_END[0]]: "നിങ്ങളെ വിളിക്കാൻ ഞങ്ങളുടെ team-ന് ഒരു phone number തരാമോ?",
   [Q_END[1]]: "Call മലയാളത്തിലാണോ English-ലാണോ വേണ്ടത്?",
   [Q_END[2]]: "നന്ദി! 🙏 ഞങ്ങളുടെ team ഉടനെ നിങ്ങളെ വിളിക്കും.",
-  "Sorry to hear what you're going through 🙏 Our team works with lawyers and can connect you with one to look at your case. Could you share a phone number so our team or the lawyer can call you?":
-    "ഇങ്ങനെ ഒരു അവസ്ഥ വന്നതിൽ ശരിക്കും വിഷമമുണ്ട് 🙏 ഞങ്ങളുടെ team lawyers-ന്റെ കൂടെ work ചെയ്യുന്നുണ്ട്, നിങ്ങളുടെ case നോക്കാൻ ഒരു lawyer-നെ connect ചെയ്തു തരാം. നിങ്ങളെ വിളിക്കാൻ ഒരു phone number തരാമോ?",
+  "Sorry to hear this 🙏 Our owner will call you personally to sort it out. Please share your phone number. You can also call him directly: 📞 944-786-7927.":
+    "ഇങ്ങനെ സംഭവിച്ചതിൽ വിഷമമുണ്ട് 🙏 ഞങ്ങളുടെ owner നിങ്ങളെ നേരിട്ട് വിളിക്കും. ഒരു phone number തരാമോ? നേരിട്ട് വിളിക്കാനും പറ്റും: 📞 944-786-7927.",
 };
 // ---- legal trouble / partner disputes (owner, 27 Nov: a partner-dispute chat got NRI / income questions in English) ----
 const LEGAL_HINT = /disput|\bcourt|(?<!\bin\s)\bcases?\b(?!\s*study)|arbitrat|police|\bfir\b|lawyer|advocate|\bcheat|fraud|betray|legal\s*(notice|action|issue|problem|trouble|case)|partner\s*(took|has taken|stole|moved|ran|cheated|is not|refus)|stay\s*order|injunction|kodathi|kodathiyil|\bkesu|vakkee?l|vakil|tharkk?am|chathi|chathichu|parathi|കോടതി|കേസ്|വക്കീൽ|വക്കീല്|അഡ്വക്കേറ്റ്|പോലീസ്|പൊലീസ്|തർക്കം|ആർബിട്രേഷൻ|മധ്യസ്ഥ|പരാതി|ചതിച്ചു|ചതി|വഞ്ചി|ഉത്തരവ്/i;
@@ -909,12 +909,12 @@ const NUDGE_OPEN_ML = [
   "Last message 🙏 എപ്പോൾ വേണമെങ്കിലും reply ചെയ്യൂ.",
 ];
 const NUDGE_LEGAL = {   // gentle, no sales question: people in a dispute only get the lawyer offer again
-  en: ["Hi 🙏 share a number when ready and we'll connect you with a lawyer.",
-    "No pressure 🙏 a WhatsApp number works too.",
-    "Last note 🙏 reply anytime for a lawyer call."],
-  ml: ["ഹായ് 🙏 തയ്യാറാകുമ്പോൾ ഒരു number അയക്കൂ, lawyer-നെ connect ചെയ്യാം.",
-    "തിരക്കില്ല 🙏 WhatsApp number ആയാലും മതി.",
-    "Last message 🙏 lawyer വേണമെങ്കിൽ reply ചെയ്യൂ."],
+  en: ["Hi 🙏 please share your number. Our owner will call you.",
+    "No problem 🙏 a WhatsApp number is also fine. Or call 944-786-7927.",
+    "Last message 🙏 reply any time and we will call you."],
+  ml: ["ഹായ് 🙏 ഒരു number അയക്കൂ, owner നിങ്ങളെ വിളിക്കും.",
+    "തിരക്കില്ല 🙏 WhatsApp number ആയാലും മതി. അല്ലെങ്കിൽ 944-786-7927-ൽ വിളിക്കൂ.",
+    "Last message 🙏 എപ്പോൾ വേണമെങ്കിലും reply ചെയ്യൂ, ഞങ്ങൾ വിളിക്കാം."],
 };
 function nudgeText(thread, meta, n) {   // check-in line + the exact step they stopped on, so a reply continues the normal flow
   const lastA = [...thread].reverse().find(m => m.role === "assistant")?.content || "";
@@ -1338,6 +1338,7 @@ async function handleWebhook(env, body) {
         }
         if (dk) { meta.pending_kw = dk; meta.follow_asks = 0; await log(env, `keyword ${dk} via DM from @${meta.username || uid}`); }
       }
+      { const cc = await callCheckReply(env, uid, ev.message.text.trim(), meta); if (cc) { thread.push({ role: "assistant", content: cc }); await kvPut(env, key, thread); continue; } }
       if (meta.legal && Date.now() - meta.legal > 14 * 864e5) delete meta.legal;   // an old dispute chat doesn't colour a new enquiry
       if (!meta.legal && !BTN.test(ev.message.text.trim()) && (!meta.pending_kw || realWords(ev.message.text).length >= 4) && await legalKind(env, ev.message.text)) {
         meta.legal = Date.now(); delete meta.pending_kw; delete meta.pending_more;   // a person in a dispute gets the lawyer offer, not the guide or sales questions
@@ -1443,8 +1444,8 @@ async function handleWebhook(env, body) {
           await kvPut(env, "leads", leads); await log(env, `lead ${uid}: ${lead.intent}/${lead.can_afford_30k} from ${fromItem}`);
           if (!prev) await bumpPost(env, fromItem, "leads");
           if (ready && (!prev?.alerted || (prev?.phone && lead.phone && prev.phone.replace(/\D/g, '').slice(-10) !== lead.phone.replace(/\D/g, '').slice(-10)))) {   // 8 Dec: a new/corrected number gets a fresh alert                                // every lead with a phone gets one alert; the text shows the intent
-            leads[uid].alerted = true; await kvPut(env, "leads", leads);
-            if (meta.legal) await discord(env, `⚖️ **[Legal help / partner dispute]** @${meta.username || uid} wants to talk to a lawyer\n📝 ${String(lead.business || "see chat").slice(0, 300)}\n📞 ${lead.phone}  ·  🗣 ${lead.language || (lang === "ml" ? "Malayalam (writes in Malayalam; not asked yet)" : "not answered yet")}\n💬 https://ig.me/m/${meta.username || ""}\nNo fee or outcome was promised. Lead ID: ${uid}\n✅ After your call, tap to record what happened: ${await leadUrl(env, uid)}`, true);
+            leads[uid].alerted = true; leads[uid].alerted_at = Date.now(); await kvPut(env, "leads", leads);
+            if (meta.legal) await discord(env, `⚖️ **[Complaint / problem]** @${meta.username || uid} wants a call from you\n📝 ${String(lead.business || "see chat").slice(0, 300)}\n📞 ${lead.phone}  ·  🗣 ${lead.language || (lang === "ml" ? "Malayalam (writes in Malayalam; not asked yet)" : "not answered yet")}\n💬 https://ig.me/m/${meta.username || ""}\nNo fee or outcome was promised. Lead ID: ${uid}\n✅ After your call, tap to record what happened: ${await leadUrl(env, uid)}`, true);
             else await discord(env, `🔔 **[${TOPICS[topic].label}] New ${lead.intent.toUpperCase()}-intent lead** (budget fit: ${lead.can_afford_30k})\n📞 ${lead.phone}  ·  🗣 ${lead.language || "?"}${lead.location ? "  ·  📍 " + lead.location : ""}${lead.best_time ? "\n🕑 Best time to call: " + lead.best_time : ""}${lead.role ? "\n🧭 " + lead.role : ""}\n🏢 ${lead.business}${Array.isArray(lead.other_needs) && lead.other_needs.length ? "\n➕ Other needs spotted: " + lead.other_needs.slice(0, 5).join(", ") : ""}\n📍 Came from: ${fromItem}${s0.keyword ? " (" + s0.keyword + ")" : ""}\n👥 ${lead.founders || "-"}${lead.nri ? " (NRI)" : ""}\n📈 ${lead.traction}${lead.interstate ? "\n🚚 " + lead.interstate : ""}\n⏱ ${lead.timeline}\nWhy: ${lead.reason}\nLead ID: ${uid}\n✅ After your call, tap to record what happened: ${await leadUrl(env, uid)}`, true);
           }
         }
@@ -1830,6 +1831,7 @@ export default {
     ctx.waitUntil(testStory(env).catch(e => log(env, `ERROR test story: ${String(e.message).slice(0, 90)}`)));
     ctx.waitUntil(replyStories(env).catch(e => log(env, `ERROR reply stories: ${String(e.message).slice(0, 90)}`)));
     ctx.waitUntil(voiceSend(env).catch(e => log(env, `ERROR voice send: ${String(e.message).slice(0, 90)}`)));
+    if (mi % 10 === 7) ctx.waitUntil(callCheck(env).catch(e => log(env, `ERROR call check: ${String(e.message).slice(0, 90)}`)));
     if (mi % 10 === 4) ctx.waitUntil(leadReminders(env).catch(e => log(env, `ERROR lead reminders: ${String(e.message).slice(0, 90)}`)));
     if (h === 10 && mi === 7 && !(await env.STATE.get(`leadstale:${day}`))) { await env.STATE.put(`leadstale:${day}`, "1", { expirationTtl: 172800 }); ctx.waitUntil(leadStaleDigest(env).catch(e => log(env, `ERROR stale leads: ${String(e.message).slice(0, 90)}`))); }
     if (h === 12 && mi === 47 && !(await env.STATE.get(`shoutpost:${day}`))) { await env.STATE.put(`shoutpost:${day}`, "1", { expirationTtl: 172800 }); ctx.waitUntil(shoutPost(env).catch(e => log(env, `shout post: ${e.message}`))); }
@@ -2093,10 +2095,10 @@ async function leadFuMessage(env, id, L, step) {
 // "No answer", one 4 h+ later, one short last note before the window closes; 09:00-21:30 IST only; any reply stops them
 // (and their reply restarts the window, the bot answers as usual, the owner is pinged).
 const IGN = {
-  en: [["Hi 🙏 We tried calling you but couldn't reach you. When is a good time to call?", ["This evening", "Tomorrow morning", "WhatsApp me"]],
+  en: [["Hi 🙏 We tried to call you but could not reach you. When can we call? You can also call us: 📞 944-786-7927", ["This evening", "Tomorrow morning", "WhatsApp me"]],
        ["Hi, just checking in 😊 Shall we call you this evening, or would you prefer WhatsApp?", ["Call this evening", "WhatsApp me", "Later this week"]],
        ["We'll stop messaging here for now so we don't disturb you. Whenever you're ready, just reply and we'll call you. 🙏", ["Call me", "Later"]]],
-  ml: [["ഹായ് 🙏 ഞങ്ങൾ നിങ്ങളെ വിളിക്കാൻ ശ്രമിച്ചു, കിട്ടിയില്ല. എപ്പോഴാണ് വിളിക്കാൻ സൗകര്യം?", ["ഇന്ന് വൈകുന്നേരം", "നാളെ രാവിലെ", "WhatsApp മതി"]],
+  ml: [["ഹായ് 🙏 ഞങ്ങൾ നിങ്ങളെ വിളിക്കാൻ ശ്രമിച്ചു, കിട്ടിയില്ല. എപ്പോഴാണ് വിളിക്കാൻ സൗകര്യം? നേരിട്ട് വിളിക്കാനും പറ്റും: 📞 944-786-7927", ["ഇന്ന് വൈകുന്നേരം", "നാളെ രാവിലെ", "WhatsApp മതി"]],
        ["ഹായ് 😊 ഇന്ന് വൈകുന്നേരം വിളിക്കട്ടെ, അതോ WhatsApp ആണോ സൗകര്യം?", ["വൈകുന്നേരം വിളിക്കൂ", "WhatsApp മതി", "ഈ ആഴ്ച പിന്നീട്"]],
        ["ശല്യപ്പെടുത്താതിരിക്കാൻ ഇവിടെ തൽക്കാലം നിർത്തുന്നു. റെഡിയാകുമ്പോൾ ഒരു മറുപടി അയച്ചാൽ മതി, ഞങ്ങൾ വിളിക്കാം. 🙏", ["വിളിക്കൂ", "പിന്നീട്"]]],
 };
@@ -2286,4 +2288,45 @@ async function leadReplied(env, id, text) {
   await kvPut(env, "lead_fu", fu); await kvPut(env, "leads", all);
   await discord(env, `🔁 **They replied!** ${await leadLine(env, id, L)}\n💬 "${String(text).slice(0, 300)}"\n🧠 ${R.summary || R.kind}\n${extra}\n✅ Update: ${await leadUrl(env, id)}`, true);
   return REPLY_GUIDE;
+}
+
+// ---- 11 Dec (owner): after a lead gives a number, ask THEM whether the team called. Yes -> lead updated automatically.
+// Not yet -> owner alerted on the dashboard, the lead gets the direct number, and we ask again later (max 2 asks, inside Instagram's 24 h window).
+const CC_YES = { en: "Yes, they called", ml: "അതെ, വിളിച്ചു" }, CC_NO = { en: "Not yet", ml: "ഇല്ല, വിളിച്ചില്ല" };
+const OWNER_NO = "944-786-7927";
+async function callCheck(env) {
+  const hm = IST().getUTCHours() * 60 + IST().getUTCMinutes(); if (hm < 9 * 60 || hm > 21 * 60) return 0;
+  const all = await kv(env, "leads", {}); const fu = await kv(env, "lead_fu", {}); const now = Date.now(); let n = 0, changed = false;
+  for (const [id, L] of Object.entries(all)) {
+    if (n >= 3) break;
+    if (!L.phone || !L.alerted || fu[id] || ["closed", "lost", "meeting", "talked", "later", "noanswer"].includes(L.status)) continue;
+    const cc = L.cc || {}; if (cc.done || (cc.asks || 0) >= 2) continue;
+    const since = cc.last || L.alerted_at || 0; if (!since) { L.alerted_at = now; changed = true; continue; }
+    if (now - since < ((cc.asks || 0) ? 3 : 4) * 3600e3) continue;   // first ask 4 h after the alert, second 3 h after a "not yet"
+    const meta = await kv(env, `m:${id}`, {}); if (!meta.last_in || now - meta.last_in > 23 * 3600e3 || meta.no_nudge) continue;
+    const ml = isML(L) ? "ml" : "en";
+    const text = ml === "ml" ? "ഹായ് 😊 ഞങ്ങളുടെ team നിങ്ങളെ വിളിച്ചോ?" : "Hi 😊 Did our team call you?";
+    try { await sendDM(env, id, text, [CC_YES[ml], CC_NO[ml]]); } catch (e) { continue; }
+    const th = await kv(env, `t:${id}`, []); th.push({ role: "assistant", content: text }); await kvPut(env, `t:${id}`, th);
+    L.cc = { ...cc, asks: (cc.asks || 0) + 1, last: now, waiting: true }; changed = true; n++;
+  }
+  if (changed) { const fresh = await kv(env, "leads", {}); for (const [id, L] of Object.entries(all)) if (fresh[id]) { fresh[id].cc = L.cc; if (L.alerted_at) fresh[id].alerted_at = L.alerted_at; } await kvPut(env, "leads", fresh); }
+  return n;
+}
+async function callCheckReply(env, uid, txt, meta) {
+  const all = await kv(env, "leads", {}); const L = all[uid]; if (!L?.cc?.waiting) return null;
+  const yes = /^(yes|yeah|yep|ok|called|അതെ|ഉവ്വ്|vilichu)/i.test(txt) || txt === CC_YES.en || txt === CC_YES.ml;
+  const no = /^(no|not yet|nope|illa|ഇല്ല|didn'?t|did not)/i.test(txt) || txt === CC_NO.en || txt === CC_NO.ml;
+  if (!yes && !no) { L.cc.waiting = false; await kvPut(env, "leads", all); return null; }   // they wrote something else: let the normal chat answer
+  const ml = isML(L); const at = IST().toISOString().slice(0, 16); L.cc.waiting = false; let reply;
+  if (yes) {
+    L.cc.done = true; L.status = "talked"; L.outcome_at = at; L.notes = [...(L.notes || []), { t: at, note: "☎️ Lead said on Instagram: the team called" }].slice(-20);
+    reply = ml ? "നന്ദി! 🙏 എന്തെങ്കിലും സംശയം ഉണ്ടെങ്കിൽ ഇവിടെ ചോദിക്കാം." : "Thank you! 🙏 If you have any question, ask here.";
+    await dashAlert(env, `✅ @${meta.username || uid} says the team called them. Lead marked "Talked". Update the result: ${await leadUrl(env, uid)}`);
+  } else {
+    L.notes = [...(L.notes || []), { t: at, note: "📵 Lead said on Instagram: no call yet" }].slice(-20);
+    reply = ml ? `ക്ഷമിക്കണം 🙏 ഞങ്ങൾ ഉടനെ വിളിക്കും. വേഗം സംസാരിക്കണമെങ്കിൽ നേരിട്ട് വിളിക്കൂ: 📞 ${OWNER_NO}` : `Sorry 🙏 We will call you soon. If you want to talk now, call us: 📞 ${OWNER_NO}`;
+    await dashAlert(env, `⚠️ LEAD NOT CALLED YET: @${meta.username || uid} (${L.phone}) says nobody called. Please call now. ${L.cc.asks >= 2 ? "This was the last check." : "I'll ask them again in 3 hours."}\n✅ Update: ${await leadUrl(env, uid)}`);
+  }
+  await kvPut(env, "leads", all); await sendDM(env, uid, reply); return reply;
 }
