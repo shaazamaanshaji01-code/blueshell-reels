@@ -65,7 +65,7 @@ OPS_KEY. Workflows are parked in .github/workflows_off until the re-niche is fin
 
 ## Build status
 - [x] Engine copied, Rejectionlist ids / URLs replaced, workflows parked (11 Dec)
-- [ ] factory/topics.py: 14 topics, FACTS_*, BASES, CTAs, SEGMENTS, SHARE (= worker REEL_SHARE, sum 1.0)
+- [x] factory/topics.py: 14 topics, FACTS_*, BASES, CTAs, SEGMENTS, SHARE (= worker REEL_SHARE, sum 1.0)
 - [ ] worker: NEWT / TOPIC_WORDS / menus / DM texts / comment replies / privacy pages for BlueShell; remove company-registration texts
 - [ ] dashboard + push instead of Discord (worker, ops_monitor, weekly_review, ai_writer alerts)
 - [ ] reels-only until 1,000 followers + format test; ramp to the real limit
