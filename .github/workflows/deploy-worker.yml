@@ -17,6 +17,18 @@ jobs:
         run: |
           git fetch -q origin library --depth 1 && git show FETCH_HEAD:manifest.json > /tmp/manifest.json || echo '{"kwmap":{}}' > /tmp/manifest.json
           node worker/test/keywords.mjs /tmp/manifest.json
+      - name: Register the workers.dev subdomain (first deploy only)
+        env: { CF_ACCOUNT_ID: "${{ secrets.CF_ACCOUNT_ID }}" }
+        run: |
+          A="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/subdomain"
+          CUR=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$A" | python3 -c 'import json,sys; print((json.load(sys.stdin).get("result") or {}).get("subdomain") or "")')
+          if [ -z "$CUR" ]; then
+            for S in blueshellcruise blueshell-cruise blueshellcruise-kerala; do
+              R=$(curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" --data "{\"subdomain\":\"$S\"}" "$A")
+              echo "$R" | grep -q '"success":true' && { CUR=$S; break; }; echo "$S: $R"
+            done
+          fi
+          echo "workers.dev subdomain: $CUR"
       - name: Create or find the KV store
         working-directory: worker
         run: |
