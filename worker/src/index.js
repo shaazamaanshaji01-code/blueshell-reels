@@ -1640,6 +1640,7 @@ const KEYWORD_REPLY = Object.fromEntries([CO, ...Object.values(NEWT)].flatMap(c 
 
 const PAUSED = [], PAUSED_UNTIL = 0;   // 24 Nov: FSSAI turnover limits / validity changed 1 Apr 2026; built reels quote the old ones. The 01:00 IST factory run drops the old reels; the pause ends 03:00 IST, before the first slot.
 async function postKind(env, what, topic = "co") {
+  if (env.HOLD_POSTING === "1") return;   // BlueShell go-live: no posting until the old Val Town bot is paused (wrangler.toml)
   if ((PAUSED.includes(topic) && Date.now() < PAUSED_UNTIL) || await env.STATE.get(`pause_${topic}`)) { await log(env, `${topic} paused (KV pause_${topic}): slot skipped`); return; }   // e.g. facts being corrected
   const left = await quotaLeft(env);   // never run into Instagram's 24 h limit: skip and log instead
   if (left !== null && left <= 1) { await log(env, `SKIP ${topic} ${what}: Instagram 24 h posting limit nearly used (${left} left)`); await alertOnce(env, "quota", `⚠️ Instagram's 24-hour posting limit is nearly used; skipped a ${TOPICS[topic].label} ${what}. Planned volume will be lowered by the monitor if this repeats.`); return; }
