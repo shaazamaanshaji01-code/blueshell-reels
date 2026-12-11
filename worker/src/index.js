@@ -89,7 +89,7 @@ async function reelMaxPlan(env, day) {
   const live = Object.keys(TOPICS).filter(t => day >= TOPICS[t].stages[0].from);
   const dn = Math.floor(Date.parse(day + "T00:00:00Z") / 86400e3);
   const plan = {}; live.forEach((t, k) => { plan[t] = { reel: 0, carousel: 0, story: 0, poster: 0, tip: (dn + k) % tipEvery === 0 ? 1 : 0 }; });
-  total += live.filter(t => !plan[t].tip).length;   // a topic's skipped tip slot becomes a normal reel (same daily post count)
+  if (age >= 21) total += live.filter(t => !plan[t].tip).length;   // BlueShell ramp (10/20/30) is the real daily cap; only the full-limit stage gets the extra slots   // a topic's skipped tip slot becomes a normal reel (same daily post count)
   const tipsN = live.filter(t => plan[t].tip).length;   // 27 Nov night: with 21 topics this overshot Instagram's 100 posts / 24 h (a reel was skipped).
   const rsOn = (await env.STATE.get("reply_stories")) === "on" ? 1 : 0;   // the daily reply story (5 Dec) takes one reel slot
   total = Math.min(total, qt - 1 - NEWS_SLOTS - 1 - tipsN - rsOn);   // keep reels + tips + news + the daily shout-out post + 1 spare under Instagram's limit
@@ -98,7 +98,8 @@ async function reelMaxPlan(env, day) {
   const order = ["co", ...live.filter(x => x !== "co")]; let moved = true;   // leftovers one at a time, round-robin over topics that still have stock
   while (left > 0 && moved) { moved = false; for (const t of order) if (plan[t] && left > 0 && plan[t].reel < avail[t]) { plan[t].reel++; left--; moved = true; } }
   const P = { cap: total, quota_total: qt, mode: "reel-max", stages: {}, plan, news: NEWS_SLOTS, total: total - left, tips: live.filter(t => plan[t].tip).length, stock: avail };
-  await kvPut(env, ck, P); return P;
+  if (Object.values(avail).some(v => v > 0)) await kvPut(env, ck, P);   // never freeze an empty day: first reels must post the same day they are built
+  return P;
 }
 async function planDay(env, day) {
   if ((await env.STATE.get("low_reach_mode")) !== "0") return reelMaxPlan(env, day);   // reels only until the owner ends it after the 1,000-follower test
