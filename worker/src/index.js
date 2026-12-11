@@ -1423,6 +1423,9 @@ async function handleWebhook(env, body) {
         }
         await kvPut(env, `m:${uid}`, meta);
       } else { await kvPut(env, `m:${uid}`, meta); reply = await botReply(env, thread, meta.legal ? "legal" : topic, lang); }
+      // 11 Dec (owner): when the bot asks for a number, also give the owner's direct line for a quick connect
+      if (reply && /\b(phone|number|contact)\b|നമ്പർ|ഫോൺ/i.test(reply) && /\?/.test(reply) && !/9447867927|944-786-7927/.test(reply) && !thread.some(m => m.role === "user" && /[6-9]\d{4}[\s-]?\d{5}/.test(m.content)))
+        reply += lang === "ml" ? "\n\nപെട്ടെന്ന് സംസാരിക്കണമെങ്കിൽ ഞങ്ങളെ നേരിട്ട് വിളിക്കാം: 📞 944-786-7927. അല്ലെങ്കിൽ നമ്പർ ഇവിടെ തന്നാൽ ഞങ്ങളുടെ team വിളിക്കും." : "\n\nFor a quick connect, you can also call us directly: 📞 944-786-7927. Or share your number here and our team will call you."
       thread.push({ role: "assistant", content: reply });
       if (vNow) { try { await voiceSend(env); await new Promise(r => setTimeout(r, 4000)); } catch (e) {} }   // voice first, then the guide a few seconds later
       await kvPut(env, key, thread); await sendDM(env, uid, reply, buttons);
