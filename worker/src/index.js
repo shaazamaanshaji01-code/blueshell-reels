@@ -30,9 +30,9 @@ const LOW_REACH = { carousel: 2, story: 3 };
 // ---- SEVEN MORE TOPICS (owner, 19 Nov evening): same plan, goal and automation as company registration --------------
 // Each entry fills TOPICS, keywords, DM bot, fallback questions, buttons, keyword replies and lead fields below.
 const TOPICS = {
-  co: { label: CO.label, noun: CO.noun, storyShift: 0, stages: RAMP("2026-12-15", "2026-12-22", "2026-12-29", "2027-01-05", "2027-01-12") },
+  co: { label: CO.label, noun: CO.noun, storyShift: 0, stages: RAMP("2026-12-01", "2026-12-08", "2026-12-15", "2026-12-22", "2026-12-29") },
 };
-for (const [t, c] of Object.entries(NEWT)) TOPICS[t] = { label: c.label, noun: c.noun, storyShift: c.shift, stages: RAMP("2026-12-15", "2026-12-22", "2026-12-29", "2027-01-05", "2027-01-12") };
+for (const [t, c] of Object.entries(NEWT)) TOPICS[t] = { label: c.label, noun: c.noun, storyShift: c.shift, stages: RAMP("2026-12-01", "2026-12-08", "2026-12-15", "2026-12-22", "2026-12-29") };
 const STAGES = TOPICS.co.stages;
 const topicOf = x => (x && TOPICS[x.topic]) ? x.topic : "co";
 // Instagram allows 100 API posts per rolling 24 h (stories count; checked 14 Nov: quota_total 100). Keep a margin for retries.
@@ -73,7 +73,10 @@ const live_ = i => !i.expires || i.expires >= todayIST();   // a news item is ne
 const TIP_EVERY = 3;
 async function reelMaxPlan(env, day) {
   const ck = `plan2:${day}`; const cached = await kv(env, ck, null); if (cached) return cached;   // frozen once a day so slot times never move
-  let total = 0; for (const [d, n] of REEL_RAMP) if (day >= d) total = n;
+  // BlueShell (owner, 11 Dec): reels only, ramp from go-live (KV start_day, set on the first posting day) to Instagram's real limit.
+  let sd = await env.STATE.get("start_day"); if (!sd) { sd = day; await env.STATE.put("start_day", sd); }
+  const age = Math.floor((Date.parse(day) - Date.parse(sd)) / 86400e3);
+  let total = age < 7 ? 10 : age < 14 ? 20 : age < 21 ? 30 : 100;   // 100 = "as many as the limit allows" (cut to the quota below)
   // 29 Nov night: size the day from Instagram's REAL limit (content_publishing_limit quota_total: 50 since 28 Nov, was 100).
   // reel_cap 21 was set only because of the 50 limit, so it is ignored automatically on days Instagram allows 100 again.
   let qt = 100; try { const r0 = await graph(env, `${env.IG_USER_ID}/content_publishing_limit`, { fields: "config" }, "GET"); qt = +(r0.data?.[0]?.config?.quota_total || 100); } catch (e) {}
@@ -98,7 +101,7 @@ async function reelMaxPlan(env, day) {
   await kvPut(env, ck, P); return P;
 }
 async function planDay(env, day) {
-  if (day >= REEL_RAMP[0][0] && (await env.STATE.get("low_reach_mode")) !== "0") return reelMaxPlan(env, day);
+  if ((await env.STATE.get("low_reach_mode")) !== "0") return reelMaxPlan(env, day);   // reels only until the owner ends it after the 1,000-follower test
   const cap = +(await env.STATE.get("daily_cap") || DAILY_CAP); const stages = {}, plan = {};
   const low = (await env.STATE.get("low_reach_mode")) !== "0";
   for (const t of Object.keys(TOPICS)) { const st = await stageNow(env, day, t); if (st) { stages[t] = st; plan[t] = { reel: st.reel, carousel: low ? Math.min(st.carousel, LOW_REACH.carousel) : st.carousel, story: low ? Math.min(st.story, LOW_REACH.story) : st.story, poster: st.poster }; } }
@@ -1801,6 +1804,10 @@ async function followerReport(env) {   // 29 Nov (owner): real numbers every nig
   const posted = Object.values(await kv(env, "posted", {})).filter(v => v?.t && Date.now() - v.t < 86400e3).length;   // last 24 h
   const qt = await env.STATE.get("quota_total");
   await discord(env, `📈 **Followers today: ${f}**${prev != null ? ` (${f - prev >= 0 ? "+" : ""}${f - prev} since yesterday)` : ""}${wk != null ? `, ${f - wk >= 0 ? "+" : ""}${f - wk} in 7 days (avg ${((f - wk) / 7).toFixed(0)}/day)` : ""}\nPosts in the last 24 h: ${posted} · Instagram's daily post limit: ${qt || "?"}`, false);
+  if (f >= 1000 && !(await env.STATE.get("format_test"))) {   // owner, 11 Dec: at 1,000 followers start the carousel / poster / Story test
+    await env.STATE.put("format_test", JSON.stringify({ from: day }));
+    await discord(env, "🎉 1,000 followers reached! The format test can start: carousels, posters and Stories will be tried and every lead is tagged by format. Ask Claude to switch on the test window (low_reach_mode = 0) when you're ready; reels stay the main format.", true);
+  }
 }
 
 export default {
