@@ -39,6 +39,8 @@ jobs:
       - name: Deploy
         working-directory: worker
         run: |
+          OPS="bso-$(echo -n "ops$CLOUDFLARE_API_TOKEN" | sha256sum | cut -c1-32)"; H=$(echo -n "$OPS" | sha256sum | cut -c1-64)
+          sed -i "s/^OPS_KEY_SHA256 = .*/OPS_KEY_SHA256 = \"$H\"/; s/^OPS_KEY_MONITOR_SHA256 = .*/OPS_KEY_MONITOR_SHA256 = \"$H\"/" wrangler.toml
           echo y | wrangler secret delete VERIFY_TOKEN 2>/dev/null || true
           wrangler deploy
       - name: Set secrets

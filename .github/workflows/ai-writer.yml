@@ -36,6 +36,15 @@ jobs:
           age=$(( $(date +%s) - $(date -d "$last" +%s) ))
           if [ "$age" -gt 14400 ]; then gh workflow run factory.yml -R ${{ github.repository }} && echo "factory restarted (last run $((age/3600))h ago)"; else echo "factory ran $((age/60)) min ago"; fi
       - uses: actions/checkout@v4
+      - name: Derive dashboard and ops keys (from the Cloudflare token; never printed)
+        env: { CF: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+        run: |
+          ADMIN="bsk-$(echo -n "admin$CF" | sha256sum | cut -c1-32)"
+          INGEST=$(echo -n ingest | openssl dgst -sha256 -hmac "$ADMIN" -hex | awk '{print $NF}' | cut -c1-32)
+          OPS="bso-$(echo -n "ops$CF" | sha256sum | cut -c1-32)"
+          echo "::add-mask::$ADMIN"; echo "::add-mask::$INGEST"; echo "::add-mask::$OPS"
+          echo "DISCORD_WEBHOOK=https://blueshell-autopilot.shaazamaanshaji01.workers.dev/dash/ingest?k=$INGEST" >> "$GITHUB_ENV"
+          echo "OPS_KEY=$OPS" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q pillow numpy
@@ -51,6 +60,6 @@ jobs:
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
       - name: tell Discord if it failed
         if: failure()
-        env: { HOOK: "${{ secrets.DISCORD_WEBHOOK }}" }
+        env: { HOOK: "${{ env.DISCORD_WEBHOOK }}" }
         run: |
           curl -s -H "Content-Type: application/json" -d '{"content":"⚠️ ai-writer run failed (no scripts written this run). Check the AI keys or the Actions log. Stock covers the gap."}' "$HOOK" || true

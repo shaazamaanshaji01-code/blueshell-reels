@@ -12,7 +12,9 @@ B = "https://blueshell-autopilot.shaazamaanshaji01.workers.dev"
 UA = {"User-Agent": "Mozilla/5.0 (rl-kerala-reels weekly)"}
 FLOOR, STEP = 0.01, 0.005
 
-TARGET = 10   # clients a month per topic
+CONVERSIONS_TARGET = 20   # BlueShell (owner, 11 Dec): at least 20 conversions (bookings marked Closed) a month, whole account
+LEADS_TARGET = 80          # leads a month needed for that, at about 1 booking in 4 leads (re-check once real close rates exist)
+TARGET = 6                 # leads a month per topic (80 / 14 topics)
 
 def target_check(posts, now):
     """month-to-date leads per topic vs TARGET, on pace for today's date; behind topics go to bank/PRIORITY.json so the writer

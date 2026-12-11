@@ -10,8 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-      OPS_KEY: ${{ secrets.OPS_KEY }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -23,6 +21,15 @@ jobs:
       AI_USAGE_FILE: /tmp/ai_usage.json
     steps:
       - uses: actions/checkout@v4
+      - name: Derive dashboard and ops keys (from the Cloudflare token; never printed)
+        env: { CF: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+        run: |
+          ADMIN="bsk-$(echo -n "admin$CF" | sha256sum | cut -c1-32)"
+          INGEST=$(echo -n ingest | openssl dgst -sha256 -hmac "$ADMIN" -hex | awk '{print $NF}' | cut -c1-32)
+          OPS="bso-$(echo -n "ops$CF" | sha256sum | cut -c1-32)"
+          echo "::add-mask::$ADMIN"; echo "::add-mask::$INGEST"; echo "::add-mask::$OPS"
+          echo "DISCORD_WEBHOOK=https://blueshell-autopilot.shaazamaanshaji01.workers.dev/dash/ingest?k=$INGEST" >> "$GITHUB_ENV"
+          echo "OPS_KEY=$OPS" >> "$GITHUB_ENV"
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: python factory/ops_monitor.py
