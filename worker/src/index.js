@@ -226,7 +226,8 @@ async function graph(env, path, params = {}, method = "POST") {
   const ai = method === "POST" && /\/media$/.test(path) && !params.is_carousel_item && params.is_ai_generated === undefined;
   const send = async ps => {
     const u = new URL(`${env.GRAPH}/${path}`);
-    const body = new URLSearchParams({ ...ps, access_token: env.IG_TOKEN });
+    const tok = (await env.STATE.get("ig_login_token")) || env.IG_TOKEN;   // BlueShell: the Instagram-login token, refreshed weekly in KV
+    const body = new URLSearchParams({ ...ps, access_token: tok });
     const r = method === "GET" ? await fetch(`${u}?${body}`) : await fetch(u, { method, body });
     return r.json();
   };
@@ -698,7 +699,8 @@ async function igMsg(env, body) {
   return graph(env, `${env.IG_USER_ID}/messages`, body);
 }
 async function refreshIgToken(env) {   // Instagram-login tokens last 60 days; refresh weekly
-  const tok = await env.STATE.get("ig_login_token"); const at = +(await env.STATE.get("ig_login_token_set") || 0);
+  let tok = await env.STATE.get("ig_login_token"); const at = +(await env.STATE.get("ig_login_token_set") || 0);
+  if (!tok && env.IG_TOKEN) { tok = env.IG_TOKEN; await env.STATE.put("ig_login_token", tok); await env.STATE.put("ig_login_token_set", String(Date.now() - 6 * 864e5)); }   // BlueShell: start from the IG_TOKEN secret
   if (!tok || Date.now() - at < 7 * 864e5) return;
   const r = await (await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(tok)}`)).json();
   if (r.access_token) { await env.STATE.put("ig_login_token", r.access_token); await env.STATE.put("ig_login_token_set", String(Date.now())); await log(env, "instagram DM token refreshed"); }
