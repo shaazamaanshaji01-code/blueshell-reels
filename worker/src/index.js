@@ -1974,8 +1974,6 @@ export default {
       if (u.pathname === "/ops/extra" && req.method === "POST") { const { carousels } = await req.json(); await kvPut(env, "extra_carousels", carousels || []); return json({ ok: true, n: (carousels || []).length }); }
       if (u.pathname === "/ops/status") return json({ now_ist: IST().toISOString(), posted: await kv(env, "posted", {}), log: (await kv(env, "log", [])).slice(0, 80), trial: { off_since: await kv(env, "trial_unavailable", false), last_error: await kv(env, "trial_last_error", null) } });
     }
-    if (u.pathname === "/talk" && req.method === "GET") return new Response(talkPage(u.searchParams.get("k"), u.searchParams.get("i"), u.searchParams.get("done")), { headers: { "content-type": "text/html; charset=utf-8" } });
-    if (u.pathname === "/talk" && req.method === "POST") { try { await talkSubmit(env, await req.formData()); } catch (e) { await log(env, `ERROR form ${e.message}`); } return Response.redirect(`${u.origin}/talk?done=1`, 303); }
     if (u.pathname === "/privacy" || u.pathname === "/data-deletion" || u.pathname === "/terms") return new Response(`<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Rejection List Kerala - ${u.pathname.slice(1)}</title><body style="font-family:sans-serif;max-width:720px;margin:40px auto;padding:0 16px;line-height:1.6"><h1>Rejection List Kerala</h1>
 <h2>Privacy policy</h2><p>This app is used only by the Instagram account @blueshell_cruise (BlueShell Cruise, Alappuzha, Kerala) to publish its own posts and to reply to people who comment on its posts or send it a direct message.</p>
 <p><b>What we collect:</b> your Instagram user ID and username, the comments and messages you send to @blueshell_cruise, and any details you choose to share in that conversation (for example your name, phone number, travel dates, group size and preferred language).</p>
@@ -2373,4 +2371,12 @@ function hwMinute(hw, q) {
   const tot = B.reduce((a, b) => a + b, 0); let acc = 0;
   for (let i = 0; i < 8; i++) { const nx = acc + B[i] / tot; if (q <= nx) return Math.min(1435, Math.round(i * 180 + 180 * (q - acc) / (B[i] / tot))); acc = nx; }
   return 1435;
+}
+
+// restored 11 Dec (was removed with the Rejectionlist bots): the private reply sent when someone comments a keyword
+function directReply(env, kw, item, hook, point, ml = false) {
+  let body = (KEYWORD_REPLY[kw] || KEYWORD_REPLY.BOAT || "").replace(/^Here you go!\s*/, "");
+  const head = ml ? "ഹായ്! 👋 കമന്റിന് നന്ദി. നിങ്ങൾ ചോദിച്ചത് ഇതാ:" : hook ? `Hi! 👋 You commented on our reel “${hook.slice(0, 70)}”. Here's what you asked for:` : "Hi! 👋 Thanks for your comment. Here's what you asked for:";
+  if (point) body = `📌 From this reel: ${point.slice(0, 160)}\n\n${body}`;
+  return `${head}\n\n${body}`.slice(0, 990);
 }
