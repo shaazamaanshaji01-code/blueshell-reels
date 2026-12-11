@@ -123,7 +123,8 @@ function slotsFor(P) {   // P = planDay result (or one stage, old style). Feed p
   for (let j = 0; j < (P.news || 0); j++) feed.push({ pos: (j + 0.5) / P.news, k: "news", t: "co" });
   feed.sort((a, b) => a.pos - b.pos || (a.t < b.t ? -1 : 1));
   const multi = Object.keys(P.plan).length > 1;   // company registration alone keeps its 07:05-22:45 day
-  const tot = feed.length, start = multi ? 6 * 60 + 30 : 7 * 60 + 5, end = multi ? 23 * 60 + 15 : 22 * 60 + 45, storyMin = out.map(([h, m]) => h * 60 + m); let last = -99;
+  const tot = feed.length, start = 0, end = 23 * 60 + 55,   // BlueShell (owner, 11 Dec): posting runs 24/7, spread over the whole day
+   _u = multi, storyMin = out.map(([h, m]) => h * 60 + m); let last = -99;
   const gap = tot > 40 ? 8 : 11, clear = tot > 40 ? 4 : 12;
   feed.forEach((f, k) => {
     let m = Math.round(start + (end - start) * (k + 0.5) / tot);
@@ -257,7 +258,7 @@ async function postReel(env, topic = "co", want = "reel") {
     : (topicOf(i) === topic && (want === "tip" ? i.theme === "tip" : !SPECIAL.includes(i.theme)))));
   if (want === "news") avail.sort((a, b) => ["correction", "thanks", "news", "opportunity"].indexOf(a.theme) - ["correction", "thanks", "news", "opportunity"].indexOf(b.theme) || (b.built || 0) - (a.built || 0));
   if (want !== "reel") { if (!avail.length) { await log(env, `no ${want} item for ${topic}: slot left empty`); return; } return publishReel(env, avail[0], topicOf(avail[0]), m, posted); }
-  if (!avail.length) { await log(env, `NO STOCK: ${topic} reel library empty`); await alertOnce(env, "noreel_" + topic, `⚠️ [${L}] Reel library is empty. Nothing to post. Check the factory on GitHub.`); return; }
+  if (!avail.length) { await env.STATE.put("owed", String(Math.min(20, +(await env.STATE.get("owed") || 0) + 1))); await log(env, `NO STOCK: ${topic} reel library empty (owed, posts as soon as reels exist)`); await alertOnce(env, "noreel_" + topic, `⚠️ [${L}] Reel library is empty. Nothing to post. Check the factory on GitHub.`); return; }
   if (avail.length < 8 && IST().getUTCHours() === 7 && IST().getUTCMinutes() < 30) await alertOnce(env, "lowreel_" + topic, `⚠️ [${L}] Reel backup is low: ${avail.length} left. The refill task writes more scripts automatically.`);
   const recent = Object.values(posted).filter(p => topicOf(p) === topic).sort((a, b) => b.t - a.t).slice(0, 2);
   const score = i => (w?.kind?.[i.kind] ?? 1) * (w?.segment?.[i.segment] ?? 1) * (recent.some(r => r.kind === i.kind) ? 0.5 : 1) * (0.8 + Math.random() * 0.4);
@@ -1839,6 +1840,7 @@ export default {
     if (IST().getUTCDay() === 0 && h === 9 && mi === 41 && !(await env.STATE.get(`shoutplan:${day}`))) { await env.STATE.put(`shoutplan:${day}`, "1", { expirationTtl: 172800 }); ctx.waitUntil(shoutPlan(env).catch(e => log(env, `shout plan: ${e.message}`))); }
     // BlueShell (owner, 11 Dec): reels only until 1,000 followers — the Rejectionlist test story / reply stories stay off
     if (await env.STATE.get("format_test")) { ctx.waitUntil(replyStories(env).catch(e => log(env, `ERROR reply stories: ${String(e.message).slice(0, 90)}`))); }
+    if (mi % 5 === 2 && !slot) ctx.waitUntil(catchUp(env).catch(e => log(env, `ERROR catch-up: ${String(e.message).slice(0, 90)}`)));
     ctx.waitUntil(voiceSend(env).catch(e => log(env, `ERROR voice send: ${String(e.message).slice(0, 90)}`)));
     if (mi % 10 === 7) ctx.waitUntil(callCheck(env).catch(e => log(env, `ERROR call check: ${String(e.message).slice(0, 90)}`)));
     if (mi % 10 === 4) ctx.waitUntil(leadReminders(env).catch(e => log(env, `ERROR lead reminders: ${String(e.message).slice(0, 90)}`)));
@@ -2349,4 +2351,17 @@ async function dashStats(env) {   // numbers for the dashboard header (11 Dec)
   const plan = await kv(env, `plan2:${today}`, null);
   return { leadsToday: L.filter(x => dayOf(x) === today).length, leads30: L.filter(x => dayOf(x) >= cut30).length,
     booked: L.filter(x => x.status === "closed" && x.closed_month === mon).length, postedToday: pd, planToday: plan?.cap || null };
+}
+
+// 11 Dec (owner): a slot that found no reel is "owed"; as soon as built reels exist it is posted, any time of day (20 min apart)
+async function catchUp(env) {
+  const owed = +(await env.STATE.get("owed") || 0); if (owed <= 0) return;
+  const posted = await kv(env, "posted", {}); const last = Math.max(0, ...Object.values(posted).map(p => p.t || 0));
+  if (Date.now() - last < 20 * 60e3) return;
+  const m = await manifest(env);
+  const it = m.items.find(i => !posted[i.id] && (i.v || 1) >= MIN_V && !RETIRED.includes(i.id) && live_(i) && !SPECIAL.includes(i.theme));
+  if (!it) return;
+  await env.STATE.put("owed", String(owed - 1));
+  await log(env, `catch-up: posting an owed reel (${owed - 1} still owed)`);
+  return postReel(env, topicOf(it));
 }
