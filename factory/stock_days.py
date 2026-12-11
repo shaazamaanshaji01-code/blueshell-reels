@@ -5,7 +5,7 @@ Days = stock / reels the topic posts a day (today's limit x SHARE). Run: python3
 import json, os, subprocess, sys, collections
 sys.path.insert(0, os.path.dirname(__file__)); sys.argv = sys.argv[:1]
 import build, topics
-REELS_A_DAY = int(os.environ.get("REELS_A_DAY", "81"))   # monitor 4 Dec: the live plan posts ~81 story reels a day (its plan reads quota_total 100 and Instagram still accepts ~93 posts / 24 h); set 38 if it drops to the 50-post plan
+REELS_A_DAY = int(os.environ.get("REELS_A_DAY", "10"))   # monitor 4 Dec: the live plan posts ~81 story reels a day (its plan reads quota_total 100 and Instagram still accepts ~93 posts / 24 h); set 38 if it drops to the 50-post plan
 SPECIAL = {"tip", "news", "opportunity", "correction", "thanks"}
 try:
     subprocess.run(["git", "fetch", "-q", "origin", "library", "--depth", "1"], check=True, cwd=os.path.dirname(__file__))
