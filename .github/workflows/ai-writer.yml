@@ -63,3 +63,16 @@ jobs:
         env: { HOOK: "${{ env.DISCORD_WEBHOOK }}" }
         run: |
           curl -s -H "Content-Type: application/json" -d '{"content":"⚠️ ai-writer run failed (no scripts written this run). Check the AI keys or the Actions log. Stock covers the gap."}' "$HOOK" || true
+
+  # 11 Dec: GitHub has not started this new account's scheduled (cron) runs yet, so each run starts the next one itself.
+  # Waits first so the repo is not hammered; the concurrency group keeps only one run going and one waiting.
+  chain:
+    needs: [write]
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { actions: write }
+    steps:
+      - run: sleep 600
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run ai-writer.yml -R "${{ github.repository }}" --ref main
