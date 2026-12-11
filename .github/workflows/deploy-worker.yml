@@ -49,6 +49,7 @@ jobs:
         run: |
           [ -n "$GEMINI_API_KEY" ] && printf '%s' "$GEMINI_API_KEY" | wrangler secret put GEMINI_API_KEY || true
           [ -n "$IG_TOKEN" ] && printf '%s' "$IG_TOKEN" | wrangler secret put IG_TOKEN || echo "IG_TOKEN not set yet (added after the Meta step)"
+          [ -n "$IG_TOKEN" ] && curl -s "https://graph.instagram.com/v24.0/me?fields=user_id,username&access_token=$IG_TOKEN" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("Instagram token check:", d.get("username") or d.get("error",{}).get("message"))' || true
           KEY="bsk-$(echo -n "admin$CLOUDFLARE_API_TOKEN" | sha256sum | cut -c1-32)"
           printf '%s' "$KEY" | wrangler secret put ADMIN_KEY
           echo "::add-mask::$KEY"
