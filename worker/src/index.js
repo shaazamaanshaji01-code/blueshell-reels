@@ -2008,7 +2008,7 @@ export default {
       if (req.method === "POST") { const r = await leadAction(env, id, form); return leadPage(env, id, k, `<div class="card ${r.ok ? "ok" : "bad"}">${r.msg}</div>`); }
       return leadPage(env, id, k);
     }
-    if (u.pathname === "/dash" || u.pathname.startsWith("/dash/")) return dashRoute(req, env, u, { boardLink: async () => `/leads/board?k=${await leadToken(env, "board")}` });
+    if (u.pathname === "/dash" || u.pathname.startsWith("/dash/")) return dashRoute(req, env, u, { boardLink: async () => `/leads/board?k=${await leadToken(env, "board")}`, stats: () => dashStats(env) });
     if (u.pathname === "/setup/links" && env.ADMIN_KEY && u.searchParams.get("key") === env.ADMIN_KEY)   // one-time: the owner's links
       return json({ dashboard: `${u.origin}/dash?k=${await dashKey(env)}`, ingest_for_DISCORD_WEBHOOK_secret: `${u.origin}/dash/ingest?k=${await ingestKey(env)}`, leads_board: `${u.origin}/leads/board?k=${await leadToken(env, "board")}` });
     if (u.pathname === "/public/posted") return json([...Object.keys(await kv(env, "posted", {})), ...Object.keys(await kv(env, "stories", {}))]); // builder reads this to know stock (reels, carousels, stories)
@@ -2330,4 +2330,15 @@ async function callCheckReply(env, uid, txt, meta) {
     await dashAlert(env, `⚠️ LEAD NOT CALLED YET: @${meta.username || uid} (${L.phone}) says nobody called. Please call now. ${L.cc.asks >= 2 ? "This was the last check." : "I'll ask them again in 3 hours."}\n✅ Update: ${await leadUrl(env, uid)}`);
   }
   await kvPut(env, "leads", all); await sendDM(env, uid, reply); return reply;
+}
+
+async function dashStats(env) {   // numbers for the dashboard header (11 Dec)
+  const now = IST(), today = now.toISOString().slice(0, 10), mon = today.slice(0, 7), cut30 = IST(new Date(Date.now() - 30 * 864e5)).toISOString().slice(0, 10);
+  const L = Object.values(await kv(env, "leads", {})).filter(x => x.phone);
+  const dayOf = x => x.alerted_at ? IST(new Date(x.alerted_at)).toISOString().slice(0, 10) : String(x.created || x.updated || "").slice(0, 10);
+  const posted = Object.values(await kv(env, "posted", {}));
+  const pd = posted.filter(p => p.t && IST(new Date(p.t)).toISOString().slice(0, 10) === today).length;
+  const plan = await kv(env, `plan2:${today}`, null);
+  return { leadsToday: L.filter(x => dayOf(x) === today).length, leads30: L.filter(x => dayOf(x) >= cut30).length,
+    booked: L.filter(x => x.status === "closed" && x.closed_month === mon).length, postedToday: pd, planToday: plan?.cap || null };
 }

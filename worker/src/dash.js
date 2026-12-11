@@ -51,9 +51,30 @@ async function pushAll(env) {   // payload-less push: the service worker fetches
 }
 
 // ---- pages ----
-const CSS = `body{font-family:system-ui,sans-serif;margin:0;background:#0b1d2a;color:#e8f1f6}header{position:sticky;top:0;background:#0f2a3c;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}h1{font-size:18px;margin:0}main{padding:12px 16px;max-width:760px;margin:auto}.card{background:#13344a;border-radius:12px;padding:12px 14px;margin:10px 0;white-space:pre-wrap;line-height:1.45}.ping{border-left:4px solid #ffb347}.t{color:#8fb3c8;font-size:12px;margin-bottom:4px}a{color:#7fd3ff}button{background:#1f8ac0;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:15px;margin:4px 6px 4px 0}nav a{margin-right:14px}`;
+const CSS = `:root{--bg:#f4f7f9;--card:#fff;--ink:#14212b;--mute:#5b6b77;--line:#e3e9ee;--brand:#0b6e8f;--brand2:#e6f4f8;--warn:#b45309;--warnbg:#fff7ed;--ok:#047857;--okbg:#ecfdf5;--bad:#b91c1c;--badbg:#fef2f2}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1620;--card:#13222e;--ink:#e8f1f6;--mute:#93a9b8;--line:#203442;--brand:#4cc3e8;--brand2:#12323f;--warnbg:#2b2112;--okbg:#0f2a22;--badbg:#2d1414;--warn:#f5b46b;--ok:#5fd3a8;--bad:#f28b8b}}
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header img{width:34px;height:34px;border-radius:9px}header h1{font-size:18px;margin:0;flex:1}header small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.ib{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;width:40px;height:40px;font-size:18px}
+main{padding:12px 14px;max-width:720px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 14px}@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.st b{display:block;font-size:24px;line-height:1.1}.st span{color:var(--mute);font-size:13px}
+.bar{height:6px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px}.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.card.lead{border-left-color:var(--ok);background:var(--okbg)}.card.prob{border-left-color:var(--bad);background:var(--badbg)}.card.warn{border-left-color:var(--warn);background:var(--warnbg)}.card.rep{border-left-color:var(--brand)}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px}.tag{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}.t{color:var(--mute);font-size:12px;white-space:nowrap}
+.tx{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}.tx.cl{max-height:7.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.more{background:none;border:0;color:var(--brand);padding:6px 0 0;font-size:14px;font-weight:600}
+a{color:var(--brand)}.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.btm{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:8px;z-index:5}
+.btm a,.btm button{flex:1;text-align:center;text-decoration:none;border-radius:12px;padding:12px 6px;font-size:15px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink)}.btm .pr{background:var(--brand);border-color:var(--brand);color:#fff}
+dialog{border:0;border-radius:16px;padding:18px;max-width:92vw;width:380px;background:var(--card);color:var(--ink)}dialog button{width:100%;margin:6px 0;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}
+.upd{color:var(--mute);font-size:12px;text-align:center;margin:8px 0}`;
 function page(title, body, k) {
-  return new Response(`<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>${title}</title><link rel=manifest href="/dash/manifest.json?k=${k}"><meta name=theme-color content="#0f2a3c"><style>${CSS}</style></head><body>${body}</body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+  return new Response(`<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=apple-mobile-web-app-capable content=yes><link rel=apple-touch-icon href="/dash/icon.svg"><title>${title}</title><link rel=manifest href="/dash/manifest.json?k=${k}"><meta name=theme-color content="#0b6e8f"><style>${CSS}</style></head><body>${body}</body></html>`, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 const esc = v => String(v || "").replace(/[<>&"]/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c]));
 const linkify = t => esc(t).replace(/https?:\/\/[^\s<]+/g, m => `<a href="${m}">${m.length > 60 ? m.slice(0, 57) + "…" : m}</a>`);
@@ -86,16 +107,32 @@ export async function dashRoute(req, env, u, extra = {}) {
     const v = String(+((await env.STATE.get("dash_ver")) || "1") + 1); await env.STATE.put("dash_ver", v); await env.STATE.put("push_subs", "[]");
     const nk = await dashKey(env); return Response.redirect(`${u.origin}/dash?k=${nk}`, 303);
   }
-  // main page
+  // main page (11 Dec: redesigned for phone use — numbers on top, filters, short cards, bottom buttons)
   const feed = await getJ(env, "dash_feed", []);
   const boardLink = extra.boardLink ? await extra.boardLink() : "";
-  const items = feed.slice(0, 80).map(f => `<div class="card ${f.ping ? "ping" : ""}"><div class="t">${new Date(f.t + 5.5 * 3600e3).toISOString().slice(0, 16).replace("T", " ")} IST</div>${linkify(f.text)}</div>`).join("") || `<div class="card">Nothing yet. Leads, daily reports and alerts appear here.</div>`;
-  return page("BlueShell Dashboard", `<header><h1>🛥 BlueShell</h1><nav>${boardLink ? `<a href="${boardLink}">Leads board</a>` : ""}</nav></header><main>
-<button id=nb>🔔 Turn on notifications</button><form method=post action="/dash/rotate?k=${k}" style="display:inline" onsubmit="return confirm('Make a new private link? The old link stops working.')"><button>🔑 New private link</button></form>
-<p style="color:#8fb3c8;font-size:13px">Tip: open this page on your phone and use "Add to Home Screen" to install it as an app.</p>
-${items}</main>
+  let S = {}; try { S = extra.stats ? await extra.stats() : {}; } catch (e) {}
+  const kind = t => /lead|phone|📞|💰|new client|booking/i.test(t.slice(0, 160)) && !/fail|error/i.test(t.slice(0, 80)) ? ["lead", "Lead"]
+    : /❌|failed|error|empty|refused|stopped/i.test(t.slice(0, 160)) ? ["prob", "Problem"]
+    : /⚠️|low|not called|went quiet|reminder|follow up|meeting/i.test(t.slice(0, 160)) ? ["warn", "Action"]
+    : ["rep", "Report"];
+  const ist = t => { const d = new Date(t + 5.5 * 3600e3), n = new Date(Date.now() + 5.5 * 3600e3); const hm = d.toISOString().slice(11, 16); return d.toISOString().slice(0, 10) === n.toISOString().slice(0, 10) ? "Today " + hm : d.toISOString().slice(8, 10) + "/" + d.toISOString().slice(5, 7) + " " + hm; };
+  const items = feed.slice(0, 100).map(f => { const [c, lb] = kind(f.text); const long = f.text.length > 260 || f.text.split("\n").length > 5;
+    return `<div class="card ${c}" data-k="${c}"><div class=hd><span class=tag>${lb}</span><span class=t>${ist(f.t)}</span></div><div class="tx${long ? " cl" : ""}">${linkify(f.text)}</div>${long ? `<button class=more onclick="const x=this.previousElementSibling;x.classList.toggle('cl');this.textContent=x.classList.contains('cl')?'Show more':'Show less'">Show more</button>` : ""}</div>`; }).join("");
+  const pct = (a, b) => Math.max(0, Math.min(100, Math.round(100 * (a || 0) / (b || 1))));
+  const st = (v, l, goal) => `<div class=st><b>${v ?? "–"}</b><span>${l}</span>${goal ? `<div class=bar><i style="width:${pct(v, goal)}%"></i></div>` : ""}</div>`;
+  return page("BlueShell Dashboard", `<header><img src="/dash/icon.svg" alt=""><h1>BlueShell<small>Instagram autopilot</small></h1><button class=ib onclick="location.reload()" aria-label="Refresh">⟳</button><button class=ib onclick="document.getElementById('m').showModal()" aria-label="Menu">⋯</button></header><main>
+<div class=stats>${st(S.leadsToday, "Leads today (goal 5)", 5)}${st(S.leads30, "Leads, 30 days (goal 150)", 150)}${st(S.booked, "Bookings this month (goal 20)", 20)}${st(S.postedToday != null ? S.postedToday + (S.planToday ? " / " + S.planToday : "") : null, "Reels posted today")}</div>
+<div class=chips><button class="chip on" data-f=all>All</button><button class=chip data-f=lead>📞 Leads</button><button class=chip data-f=warn>⏰ Action</button><button class=chip data-f=prob>❗ Problems</button><button class=chip data-f=rep>📊 Reports</button></div>
+<div id=list>${items}</div><div class=empty id=em ${items ? "hidden" : ""}>Nothing here yet.<br>Leads, daily reports and alerts will show here.</div>
+<p class=upd>Updates every minute</p></main>
+<nav class=btm>${boardLink ? `<a class=pr href="${boardLink}">📋 Open leads</a>` : ""}<a href="https://www.instagram.com/direct/inbox/">💬 Instagram DMs</a></nav>
+<dialog id=m><b>Settings</b><button id=nb>🔔 Turn on notifications</button><form method=post action="/dash/rotate?k=${k}" onsubmit="return confirm('Make a new private link? The old link stops working.')"><button>🔑 New private link</button></form><p style="color:var(--mute);font-size:13px">Install: browser menu → "Add to Home screen". Don't share this link.</p><button onclick="this.closest('dialog').close()">Close</button></dialog>
 <script>
 const K=${JSON.stringify(k)};
+let F=localStorage.getItem('bsf')||'all';
+function apply(){document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.f===F));let n=0;document.querySelectorAll('#list .card').forEach(c=>{const s=F==='all'||c.dataset.k===F;c.hidden=!s;if(s)n++});document.getElementById('em').hidden=n>0}
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{F=c.dataset.f;try{localStorage.setItem('bsf',F)}catch(e){}apply()});apply();
+setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]')&&!document.querySelector('.tx:not(.cl)~.more'))location.reload()},60000);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/dash/sw.js');
 document.getElementById('nb').onclick=async()=>{try{
  const p=await Notification.requestPermission(); if(p!=='granted'){alert('Notifications were not allowed.');return;}
