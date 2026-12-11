@@ -1,0 +1,46 @@
+name: desk-audit
+# 10 Dec: daily automatic fact re-check of desk reels (two different free AIs; failing scripts are blocked via bank/OUTDATED.json).
+on:
+  schedule: [{ cron: "43 21 * * *" }]   # 03:13 IST, before the morning factory runs
+  workflow_dispatch:
+    inputs:
+      all: { description: "also check hand-written desk scripts", default: "false" }
+      dry: { description: "dry run (report only)", default: "false" }
+concurrency: { group: bank-writers, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+      CF_AI_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      AI_ORDER: ${{ vars.AI_ORDER }}
+      AI_USAGE_FILE: ops/ai_usage.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pillow numpy
+      - name: check desk scripts
+        id: audit
+        run: python factory/desk_audit.py ${{ inputs.all == 'true' && '--all' || '' }} ${{ inputs.dry == 'true' && '--dry' || '' }}
+      - name: commit
+        if: ${{ inputs.dry != 'true' }}
+        run: |
+          git config user.name "desk-audit"; git config user.email "desk-audit@users.noreply.github.com"
+          git add bank/DESK_AUDIT.json bank/OUTDATED.json ops/ai_usage.json || true
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "desk-audit: ${{ steps.audit.outputs.failed || 0 }} blocked ${{ steps.audit.outputs.ids }}"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
+      - name: tell Discord what was blocked
+        if: ${{ steps.audit.outputs.failed != '' && steps.audit.outputs.failed != '0' && inputs.dry != 'true' }}
+        env: { HOOK: "${{ secrets.DISCORD_WEBHOOK }}" }
+        run: |
+          curl -s -H "Content-Type: application/json" -d "{\"content\":\"🧐 desk-audit blocked ${{ steps.audit.outputs.failed }} desk reel script(s) whose facts two AIs could not confirm: ${{ steps.audit.outputs.ids }}. Nothing to do; they will not be posted.\"}" "$HOOK" || true

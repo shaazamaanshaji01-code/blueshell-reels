@@ -1,0 +1,22 @@
+name = "blueshell-autopilot"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "__KV_ID__"
+
+[vars]
+GRAPH = "https://graph.facebook.com/v24.0"
+IG_USER_ID = "__IG_USER_ID__"
+VERIFY_TOKEN = "bsc-verify-44tMJ19YSn"
+OPS_KEY_SHA256 = "__SET_AT_DEPLOY__"
+OPS_KEY_MONITOR_SHA256 = "__SET_AT_DEPLOY__"
+VOICE_KEY_SHA256 = "__SET_AT_DEPLOY__"
+LIB_BASE = "https://shaazamaanshaji01-code.github.io/blueshell-reels"
