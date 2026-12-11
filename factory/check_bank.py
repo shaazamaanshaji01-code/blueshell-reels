@@ -108,7 +108,7 @@ for s in banks["reels"]:
 import importlib.util
 _b1 = importlib.util.spec_from_file_location("b1", f"{ROOT}/bank/batch01.py"); _m = importlib.util.module_from_spec(_b1); _b1.loader.exec_module(_m)
 ctas = {"co": {_m.CTA_START, _m.CTA_NAME, _m.CTA_AFTER, _m.CTA_DOCS}, **{t: set(v) for t, v in topics.CTAS.items()}}
-PREFIX = {"hacks": "hk", "gst": "g", "inv": "v", "sui": "u", "sk": "m", "ud": "y", "tm": "tm", "roc": "rc", "fssai": "fs", "iec": "ie", "nda": "nd", "cfa": "cf", "fp": "fp", "val": "qv", "pg": "pg", "web": "wb", "acc": "ac", "kl": "lc", "nri": "pv", "pay": "py", "dr": "dr", "idea": "iv", "dpr": "dp", "deck": "dk", "cap": "ct", "esop": "es", "contract": "kc", "inc": "ib", "clause": "cl", "sweat": "sw", "staff": "sa", "raise": "rz", "fundfit": "ff", "gtm": "jm", "lean": "ln", "price": "pz", "b2b": "bz", "hire": "hx", "intern": "ix", "team": "wx", "jobsafe": "js"}
+PREFIX = {"co": "bt", "honey": "hn", "family": "fm", "group": "gr", "corp": "cp", "party": "pt", "season": "sn", "food": "fd", "route": "rt", "check": "ck", "shikara": "sk", "school": "sc", "shoot": "sh", "plan": "pl"}
 for name in ("reels", "carousels", "posters", "stories"):
     for x in banks[name]:
         t = x.get("topic") or "co"
@@ -133,7 +133,9 @@ for x in banks["reels"]:
         for w in speak_ml.unknown_latin(t): err(f"{x['id']}: the voice cannot say '{w}': add it to SAY in factory/speak_ml.py (Malayalam spelling) or write it in Malayalam")
 
 # 4. no rupee sign and no service-price words in any bank text (statutory late fee "ലേറ്റ് ഫീ" is allowed)
-PRICE = re.compile(r"(^|[\s\"'(.,!?])(വില|വിലയ്ക്ക്|ഫീസ്|ചാർജ്|ചാർജ്ജ്|ഡിസ്കൗണ്ട്|ഓഫർ\s*വില|price|fee|fees|discount|cheap|affordable)($|[\s\"'),.!?])", re.I)
+PRICE = re.compile(r"(^|[\s\"'(.,!?])(വില|വിലയ്ക്ക്|ഫീസ്|ചാർജ്|ചാർജ്ജ്|ഡിസ്കൗണ്ട്|ഓഫർ|ഓഫറ്|പാക്കേജ്|ഫ്രീ|സൗജന്യ\w*|റേറ്റ്|റേറ്റുകൾ|price|prices|fee|fees|discount|cheap|affordable|offer|offers|package|packages|free|rate|rates|tariff)($|[\s\"'),.!?])", re.I)
+# BlueShell (owner, 11 Dec): never promote checking a boat's licence / registration / survey / insurance / classification, never staff
+NOPE = re.compile(r"ലൈസൻസ്|ലൈസെൻസ്|രജിസ്ട്രേഷൻ|രജിസ്റ്റർ|സർവേ|ഇൻഷുറൻസ്|ക്ലാസിഫിക്കേഷൻ|ഡയമണ്ട്\s*വെസൽ|ഗോൾഡ്\s*വെസൽ|സ്റ്റാഫ്|ജീവനക്കാർ|licen[cs]e|registration|registered|insurance|classification|staff|crew", re.I)
 for f in sorted(glob.glob(f"{ROOT}/bank/*.py") + glob.glob(f"{ROOT}/bank/*/*.py")):
     for k, line in enumerate(open(f, encoding="utf-8"), 1):
         if line.lstrip().startswith("#"): continue
@@ -141,16 +143,12 @@ for f in sorted(glob.glob(f"{ROOT}/bank/*.py") + glob.glob(f"{ROOT}/bank/*/*.py"
         if "₹" in line: err(f"{os.path.basename(f)}:{k}: ₹ symbol")
         m = None if "/bank/price/" in f.replace(os.sep, "/") else PRICE.search(line)   # owner, 30 Nov: the pricing topic teaches pricing; ₹ and rupee amounts (4b) still apply there
         if m: err(f"{os.path.basename(f)}:{k}: price word '{m.group(2)}' (only statutory penalties may appear)")
+        n = NOPE.search(line)
+        if n: err(f"{os.path.basename(f)}:{k}: '{n.group(0)}' (owner: no licence / registration / insurance checks, no staff)")
 
 # 4b. every rupee amount must be a statutory penalty (or penalty arithmetic / a quiz's wrong option already reviewed).
 #     A new amount fails here: if it really is penalty maths from the checked facts, add it to RUPEE_OK.
-RUPEE_OK = {"1,500", "5,000", "2,500", "3,000", "15,000", "21,000", "25,000", "0", "100", "1,000", "6,000", "30,000", "50,000", "2,50,000", "1 ലക്ഷം", "10 ലക്ഷം", "ഒരു", "നൂറ്", "ആയിരം", "അമ്പതിനായിരം", "ഒരു ലക്ഷം", "ഇരുപതിനായിരം",
-            # GST (topics.FACTS_GST): thresholds, penalty, late fees and their caps
-            "40 ലക്ഷം", "20 ലക്ഷം", "50 ലക്ഷം", "10,000", "പതിനായിരം", "50", "20", "500", "2,000", "അമ്പത്", "ഇരുപത്", "നാല്പത് ലക്ഷം", "ഇരുപത് ലക്ഷം",
-            # acc (topics.FACTS_ACC): late ITR fee when income is above Rs 5 lakh
-            "5,000",
-            # pay (topics.FACTS_PAY, esic.gov.in): ESIC low-wage exemption
-            "176"}
+RUPEE_OK = set()   # BlueShell: no rupee amounts at all
 RUPEE = re.compile(r"(\S+(?: ലക്ഷം)?) രൂപ")
 def texts(x):   # every string inside an item
     if isinstance(x, str): yield x

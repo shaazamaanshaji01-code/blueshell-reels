@@ -12,23 +12,29 @@ CB = ROOT + "/factory/check_bank.py"
 PREFIX = dict(re.findall(r'"(\w+)": "(\w+)"', open(CB).read().split("PREFIX = {", 1)[1].split("}", 1)[0]))
 
 # 3D scenes: who speaks first (A) addresses the second by name, and back (same map the Claude writers used)
-SC = {"office": ("രാഹുലേ", "നേഹ"), "library": ("അനൂപേ", "ഗ്രീഷ്മേ"), "rooftop": ("ശ്യാമേ", "ആര്യേ"), "hospital": ("ജോസഫേ", "ലക്ഷ്മീ"),
-      "beach": ("നിഖിലേ", "ദിവ്യേ"), "classroom": ("ആദർശേ", "നിമ്മീ"), "metro": ("കിരണേ", "അഞ്ജലീ"), "gym": ("ജസ്റ്റിനേ", "റിയാ"), "home": ("അരുണേ", "സ്നേഹേ")}
+SC = {"ferry": ("ടോണീ", "മീരേ"), "beach": ("നിഖിലേ", "ദിവ്യേ"), "home": ("അരുണേ", "സ്നേഹേ"), "balcony": ("വിവേക്", "അമ്മൂ"),
+      "railway": ("ദിനേശേ", "ഷീബേ"), "hotellobby": ("ജെയ്സൺ", "നീതൂ"), "veranda": ("ബാലാ", "ശാന്തേ"), "kitchen": ("രാജേഷേ", "ബിന്ദൂ"),
+      "park": ("അനന്തു", "ഗായത്രീ"), "office": ("രാഹുലേ", "നേഹേ"), "classroom": ("ആദർശേ", "നിമ്മീ"), "weddinghall": ("ശരത്", "കാവ്യേ"), "homestay": ("ജോമോനേ", "ടീനേ")}   # BlueShell: travel and home scenes only
 HDR = '''import importlib.util, os
 _s = importlib.util.spec_from_file_location("h", os.path.join(os.path.dirname(__file__), "..", "_topic_helpers.py")); _h = importlib.util.module_from_spec(_s); _s.loader.exec_module(_h)
 duo, toon, chat, lst, car, tip, quiz, contact, S, C, T, topics = _h.duo, _h.toon, _h.chat, _h.lst, _h.car, _h.tip, _h.quiz, _h.contact, _h.S, _h.C, _h.T, _h.topics
 desk = _h.desk
 '''
 
-RULES = """You write short Instagram reel scripts in natural, casual spoken Malayalam (as people in Kerala really talk) for @rejectionlist.kerala,
-an account that helps Kerala and Gulf Malayalis start and run businesses. Each script is a 2-person conversation in a 3D scene.
+RULES = """You write short Instagram reel scripts in natural, casual spoken Malayalam (as people in Kerala really talk) for @blueshell_cruise,
+a faceless page with houseboat and shikara trip tips for people planning a trip to the Alappuzha (Alleppey) backwaters. Each script is a 2-person conversation in a 3D scene.
+The content is informative awareness about houseboat trips, never an advert for any boat.
 HARD RULES (a script that breaks any of them is thrown away):
-- Facts ONLY from the FACTS block. If unsure, leave it out. Never invent numbers, dates, limits, sections or scheme names.
-- Never state a price, fee, cost or instalment amount for our services. Never promise a loan, subsidy, grant, funding, investor, selection, valuation, sales, users, rankings or a timeline.
-- Value first, no selling: never say "our team will do it for you", quote, package, offer, discount, hire us, our services, book now.
+- Facts ONLY from the FACTS block. If unsure, leave it out. Never invent numbers, dates, distances, durations, routes or names of places.
+- Never state a price, rate, package, discount, offer, deal or anything "free". Never promise availability, weather, a route, a dish, a view or any result.
+- Routes, cruising hours, AC hours, check-in and check-out times, menus, bedrooms and guest limits VARY by boat and day: never state them as fixed; teach what to ASK and to get it in writing on WhatsApp.
+- NEVER mention licences, registration, surveys, insurance or classifications of boats, never tell people to check them, and never name, blame or warn about any boat or operator.
+- NEVER mention or feature staff, crew or employees. Safety is only: life jackets for everyone (kids' sizes too), kids supervised near edges and on the upper deck, non-swimmers in life jackets, how elders board.
+- Shikara scripts never mention food or meals. Each script stands alone: never tease a next episode.
+- Value first, no selling: never say book now, our boat, hire us, offer, package, discount, limited time.
 - Plain words: the first time an abbreviation or scheme name appears, explain it in a few plain words (GLOSSARY block).
-- Malayalam script for the dialogue and hook. English words must be written in Malayalam letters (ബിസിനസ്, ഗിറ്റ്ഹബ്), except short abbreviations like GST, ROC, MCA, IEC, DPIIT, KSUM, ESOP, MVP, IP which stay in capitals.
-- NEVER use the words "വില", "ഫീസ്", "ചാർജ്", "price", "fee", "fees", "cost", "charge" anywhere (not even for government fees: say "സർക്കാർ നിരക്ക്" is not allowed either; just leave money out),
+- Malayalam script for the dialogue and hook. English words must be written in Malayalam letters (ബിസിനസ്, ഗിറ്റ്ഹബ്), with no exceptions (write എസി for AC).
+- NEVER use the words "വില", "ഫീസ്", "ചാർജ്", "റേറ്റ്", "ഓഫർ", "പാക്കേജ്", "ഫ്രീ", "price", "fee", "rate", "offer", "package", "free", "cost", "charge" anywhere; just leave money out,
 - Never promise or guarantee: no "ഉറപ്പ്", "ഉറപ്പാക്കാം", "guaranteed", "sure success", "ലാഭം ഉറപ്പ്".
 - Inside the Malayalam dialogue, hook and end, use NO English words at all except the allowed capital abbreviations; write every other English word in Malayalam letters (യൂണിക്ക് ഐഡി, ഫോം, പോർട്ടൽ). and avoid words containing "രൂപ" (write "തുടങ്ങി" for "formed"). No rupee amounts at all.
 - SHORT: hook at most 7 words, max 3 short lines (use \\n between lines), naming the viewer's pain or a common myth, with a number if it comes from FACTS.
@@ -158,14 +164,14 @@ def render(t, sc, i):
     return sid, (f"duo({sid!r}, {seg!r}, {random.choice('AB')!r}, {scene!r}, {sc['hook'].strip()!r}, {lines!r},\n {sc['end'].strip()!r}, {cta}, theme={theme!r},\n"
                  f" cap_ml={sc['cap_ml'].strip()!r},\n cap_en={sc['cap_en'].strip()!r},\n cap_mg={sc['cap_mg'].strip()!r})\n\n")
 
-TOON_RULES = """You continue a numbered 2D cartoon story series for the Instagram account @rejectionlist.kerala (Malayalam, Kerala small business owners).
+TOON_RULES = """You continue a numbered 2D cartoon story series for the Instagram account @blueshell_cruise (Malayalam, houseboat trip tips for the Alappuzha backwaters).
 Same characters every episode: a hero (A), a wise elder mentor (B) who gives the lesson, sometimes a friend (C). Each episode teaches ONE point from the FACTS block,
-continues naturally from the previous episode's "next" teaser, and ends with a teaser for the episode after.
+continues naturally from the previous episode's "next" teaser, and stands on its own (no teaser for a next episode).
 """ + RULES.split("HARD RULES", 1)[1].split("- SHORT:", 1)[0] + """- hook: at most 7 words, max 3 short lines (use \\n), a quote or the painful moment.
 - lines: 3 or 4 dialogue lines as [speaker, text], speakers only from CAST keys; each under 110 characters; the mentor B gives the key fact; a speaker may address another by the cast name in Malayalam vocative (e.g. "അനഘേ", "അമ്മൂമ്മേ").
 - card: {"title": short, "rows": [[label, value], [label, value], [label, value]], "total": [label, value]} summarising the lesson in words (NO numbers of money, no amounts).
-- rules: exactly 2 short lessons the mentor states. end: 2-line takeaway (\\n). next: one-line teaser for the next episode.
-- cap_ml / cap_en / cap_mg start with "<series name>, എപ്പിസോഡ് <n>:" / "<series in English>, episode <n>:" / Manglish, then 2-3 specific sentences, then a short question, then one line asking to follow so they don't miss the next episode (in that caption's language).
+- rules: exactly 2 short lessons the mentor states. end: 2-line takeaway (\\n). next: "" (no teasers).
+- cap_ml / cap_en / cap_mg start with "<series name>, എപ്പിസോഡ് <n>:" / "<series in English>, episode <n>:" / Manglish, then 2-3 specific sentences, then a short question.
 - theme: crm, faq or new.
 Return JSON only: {"episodes": [{"segment": <one of SEGMENTS>, "theme": "...", "hook": "...", "lines": [["A","..."],["B","..."],["A","..."],["B","..."]], "card": {...}, "rules": ["...","..."], "end": "...", "next": "...", "cta": 0 or 1, "cap_ml": "...", "cap_en": "...", "cap_mg": "..."}]}"""
 
@@ -227,13 +233,13 @@ def toon_due(t):
     return len(left) < 6
 
 # ---------------- desk reels (10 Dec): 2D, two humans at a desk (factory/desk.py), about 1 in 5 reel scripts
-DESK_RULES = """You write one kind of Instagram reel for @rejectionlist.kerala (Kerala and Gulf Malayalis starting and running businesses):
+DESK_RULES = """You write one kind of Instagram reel for @blueshell_cruise (people planning a houseboat trip in Alappuzha):
 a 30-50 second flat 2D cartoon where TWO ORDINARY PEOPLE sit side by side at a desk. W is worried. K is a calm friend who knows the subject
-(a CA friend, a lawyer neighbour, an older cousin who runs a business, a mentor, an aunt who runs a business in the Gulf).
+(a friend from Alappuzha, a cousin who has done many houseboat trips, a travel-savvy colleague).
 Both are HUMANS: never a robot, an AI, a mascot or an animal, and never mention AI. The factory picks the two people and draws their names, so
 NEVER write W's or K's name, and NEVER use address words like ചേട്ടാ, ചേച്ചീ, ഇക്കാ, ഇത്താ, മോനേ, മോളേ, സാറേ, മാഡം, ഡാ, അളിയാ (their gender is not known). Use നീ / നിനക്ക്.
 STORY PATTERN (follow it):
- 1. W opens with a direct, scary, relatable question to K, e.g. "സത്യം പറ, ... ഞാൻ ... പൂട്ടേണ്ടി വരുമോ?" (shot "wide").
+ 1. W opens with a direct, scary, relatable question to K, e.g. "സത്യം പറ, ... ട്രിപ്പ് പൊളിയുമോ?" (shot "wide").
  2. K answers with a short twist ("ഇല്ല. പക്ഷേ ... നീ തന്നെ ..."), shot "react:shock" or "react:mouth" (W's face reacting).
  3. W pushes back in one short line (shot "close").
  4-5. K tells what the EXAMPLE PERSON (name given below, third person; use the right pronoun അവൻ / അവൾ) did right, in 1-2 lines with "panel:<pic>" shots.
@@ -241,7 +247,7 @@ STORY PATTERN (follow it):
  7-8. The lesson in 2-3 short lines by K, each with a "panel:<pic>" shot, facts ONLY from FACTS.
  9. W's funny reaction: shot "gag:papers" (paper storm) or "gag:shake".
  10. K's warm, calm ending (shot "react:laugh" or "wide"), optionally 11. W's short happy reply ("close").
-NEVER: "our team", "ask us", "contact us", any offer or service; no ഉറപ്പ് / guarantee words. When W asks "is it too late / will I be fined", K's answer must agree exactly with FACTS (never say "no" if FACTS says yes).
+NEVER: "our team", "ask us", "contact us", any offer or service; no ഉറപ്പ് / guarantee words. K's answers must agree exactly with FACTS.
 Every factual line (dates, limits, sections, consequences) must be stated in FACTS; do not add consequences that FACTS doesn't give.
 Shots: "wide", "close", "react:<shock|hands|mouth|eyeroll|laugh|think|smile>", "panel:<pic>", "think:<pic>", "gag:papers", "gag:shake".
 Pictures <pic> (choose ones that illustrate the line): """ + ", ".join(desk.PICS) + """.
@@ -350,7 +356,7 @@ def check():
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--target", type=int, default=60); ap.add_argument("--per-call", type=int, default=7)
-    ap.add_argument("--topics", default=""); ap.add_argument("--desk", type=int, default=2); ap.add_argument("--dry", action="store_true"); a = ap.parse_args()
+    ap.add_argument("--topics", default=""); ap.add_argument("--desk", type=int, default=0); ap.add_argument("--dry", action="store_true"); a = ap.parse_args()
     if not ai_router.available(): print("No AI keys found: add at least one provider key as a GitHub secret."); sys.exit(2)
     order = [t for t in a.topics.split(",") if t] or [t for d, t in runway() if d < 45]   # topics with 45+ days of scripts are skipped (saves the free quota)
     if not a.topics:   # topics behind the monthly lead target (bank/PRIORITY.json, weekly) are written first

@@ -27,7 +27,7 @@ def make(i, kw, top, bot, hook, sub, get, out):
         x = (W - sum(ws)) / 2
         for (k, s), w in zip(rs, ws): d.text((x, y), s, font=C.font(k, size, wt), fill=col); x += w
     pill = tuple(min(255, c + 25) for c in top)
-    d.rounded_rectangle((330, 120, 750, 190), radius=35, fill=pill, outline="#c9e6d8", width=2); line(133, "@rejectionlist.kerala", 34, "#f2f2f2", 600)
+    d.rounded_rectangle((330, 120, 750, 190), radius=35, fill=pill, outline="#c9e6d8", width=2); line(133, "@blueshell_cruise", 34, "#f2f2f2", 600)
     line(330, hook[0], 88); line(450, hook[1], 88, "#ffd34d")
     line(640, sub[0], 46, "#eef3f0", 600); line(712, sub[1], 46, "#eef3f0", 600)
     d.rounded_rectangle((90, 900, 990, 1330), radius=48, fill="#ffffff")
