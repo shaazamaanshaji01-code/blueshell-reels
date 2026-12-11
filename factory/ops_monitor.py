@@ -53,7 +53,7 @@ def performance(posts, ts, now, notes, issues):
         row = {"date": (datetime.datetime.utcnow() + datetime.timedelta(hours=5.5)).strftime("%Y-%m-%d"), "posts": len([p for p in posts if now - ts(p) < day]),
                "leads_1d": l1, "leads_7d": l7, "leads_30d": l30, "keyword_comments_1d": kc, "median_reach": r_now, "watch_s": round(w_now, 2),
                "followers": fnow, "built": int(st.group(1)) if st else None, "scripts": int(st.group(2)) if st else None, "goal_pct": proj * 100 // max(1, goal)}
-        fp = os.path.join(ROOT, "ops/logs/daily.jsonl")
+        fp = os.path.join(ROOT, "ops/logs/daily.jsonl"); os.makedirs(os.path.dirname(fp), exist_ok=True)
         rows = [json.loads(x) for x in open(fp)] if os.path.exists(fp) else []
         rows = [r for r in rows if r["date"] != row["date"]] + [row]; open(fp, "w").write("".join(json.dumps(r) + "\n" for r in rows[-400:]))
         prev = rows[-2] if len(rows) > 1 else None
@@ -108,7 +108,9 @@ def main():
     last = [p for p in posts if now - ts(p) < day]
     kinds = collections.Counter(p.get("kind") for p in last)
     notes.append(f"Posts in the last 24 h: {len(last)} ({', '.join(f'{k} {v}' for k, v in kinds.most_common())})")
-    if len(last) < 30: issues.append(f"only {len(last)} posts in the last 24 h (expected 40+)")
+    _age = (datetime.datetime.utcnow() - datetime.datetime(2026, 12, 11)).days   # BlueShell ramp: 10 / 20 / 30 / up to 44 a day
+    PER_DAY = 10 if _age < 7 else 20 if _age < 14 else 30 if _age < 21 else 44
+    if _age >= 1 and len(last) < PER_DAY * 0.6: issues.append(f"only {len(last)} posts in the last 24 h (plan: {PER_DAY} a day)")
     judged = [p for p in posts if 2.5 * day < now - ts(p) < 5.5 * day and p.get("reach") is not None]
     if judged:
         r = sorted(p["reach"] or 0 for p in judged); w = [p["avg_watch_s"] for p in judged if p.get("avg_watch_s")]
@@ -120,7 +122,7 @@ def main():
         m = get(MAN); stock = sum(1 for i in m.get("items", []) if not i.get("posted"))
         left = 0
         for v in m.get("bank_left_by_topic", {}).values(): left += v.get("reel_scripts", 0) if isinstance(v, dict) else v
-        days = (stock + left) / 125   # ~125 posts a day (5 Dec)
+        days = (stock + left) / PER_DAY   # BlueShell: today's planned reels a day
         notes.append(f"Stock: {stock} built + {left} scripts to build ≈ {days:.0f} days")
         if days < 4: issues.append(f"stock runway only {days:.1f} days: check ai-writer and the factory")
     except Exception as e: issues.append(f"manifest unreadable: {e}")
@@ -143,7 +145,7 @@ def main():
             if not writer: issues.append("ai-writer did not succeed in the last 24 h")
         except Exception as e: notes.append(f"(GitHub API: {e})")
         # 6 Dec: GitHub sometimes skips scheduled runs (the first Sunday review never fired). Re-start anything overdue.
-        DUE = {"weekly-review.yml": 7.3, "translate-guides.yml": 7.5, "tips-research.yml": 7.5, "ai-news.yml": 1.3, "factory.yml": 0.5, "ai-writer.yml": 0.25}
+        DUE = {"weekly-review.yml": 7.3, "translate-guides.yml": 7.5, "factory.yml": 0.5, "ai-writer.yml": 0.25}
         H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}; kicked = []
         for wf, lim in DUE.items():
             try:
@@ -174,7 +176,7 @@ def main():
                 LD = get(B + "/ops/leads", {"x-ops-key": key}); mon = datetime.datetime.utcnow().strftime("%Y-%m")
                 won = [l for l in LD.values() if l.get("status") == "closed" and l.get("closed_month") == mon]; rev = sum(l.get("amount") or 0 for l in won)
                 day = int(datetime.datetime.utcnow().strftime("%d")); pace = rev / max(day, 1) * 30
-                notes.append(f"💰 This month: ₹{rev:,} of ₹1,00,000 ({len(won)} client(s)); at this pace about ₹{int(pace):,} by month end")
+                notes.append(f"🛥 Bookings this month: {len(won)} of 20; at this pace about {int(len(won) / max(day, 1) * 30)} by month end")
                 fun = {}
                 for l in LD.values():
                     src = (l.get("source_keyword") or l.get("topic") or "?"); f = fun.setdefault(src, [0, 0, 0, 0, 0])
