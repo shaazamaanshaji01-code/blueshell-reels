@@ -116,3 +116,39 @@ FACTS_PLAN = """Getting to Alappuzha: Alappuzha has a railway station; the neare
 Airport (about 85 km from the Nehru Trophy venue per Kerala Tourism's festival sheet). Plan arrival time before boarding, luggage,
 and whether to add a night in a stay before or after the boat. Never state travel times as fixed; traffic varies. """ + _VARIES
 FACTS_HACKS = ""   # not used on this account
+
+# 12 Dec (owner): build every reel around ONE real question people search or worry about (from the Dec 2026 research:
+# Google searches say "boat house" + rate/package/type; reviews fear AC hours, hidden extras, boat not like photos, short cruise;
+# first-timers are confused about night, private vs sharing, day vs overnight, Alleppey vs Kumarakom, kids' safety).
+# Rules still apply: no prices/offers/free (answer WHAT DECIDES the cost and what's included), no licence talk, no staff,
+# nothing stated as fixed for every boat (say "usually" / "ask").
+QUESTIONS = {
+    "co": ["Day cruise aano overnight aano better?", "Raathri houseboat odumo? (no: boats stop cruising in the evening and stay still for the night)",
+           "Houseboat-il 12 mani muthal pittennu raavile vare engane pokum? (timeline)", "Boat house rate enthokke anusarichaanu maarunnathu? (rooms, AC type, day/overnight, season: no numbers)",
+           "Private boat aano sharing boat aano?", "Alleppey aano Kumarakom aano?", "First time houseboat edukkunnavar cheyyunna 3 thettukal", "Houseboat myths: ellaa boatum onnu thanne aano?"],
+    "honey": ["Honeymoon-nu sharing boat venda: enthukondu?", "Kumarakom vs Alleppey: honeymoon-nu eathu?", "Sunset samayathu boat evide aayirikkum?",
+              "Honeymoon boat-il decoration/cake kittumo? (ask what they arrange)", "Bedroom photo pole thanne aano? (ask a recent video)"],
+    "family": ["Kuttikalumayi houseboat safe aano?", "Ammachi/appachan-u boarding easy aano?", "Kuttikalkku spicy food aano? (ask mild food)",
+               "Gulf-il ninnu leave-nu varumbol family-ye kondupokaan best day", "Family-ku day cruise aano overnight aano?"],
+    "group": ["Friends gang-inu (bachelor group) houseboat kittumo? (ask the boat's rules first)", "Group-il ethra per oru boat-il?", "Music vekkaamo? Raathri rules undo?",
+              "Group size maariyaal enthu cheyyum?"],
+    "corp": ["Team outing-nu day cruise aano better?", "Office trip-nu invoice venam: munpe parayanam"],
+    "party": ["Birthday/anniversary boat-il celebrate cheyyaamo?", "Surprise sunset-il plan cheyyunnathu engane?"],
+    "season": ["Mazhakkalathu houseboat venda ennu aaru paranju? (monsoon reality)", "Christmas-New Year-nu ippozhe plan cheythillenkil Alleppey full aakum",
+               "Onam samayathu houseboat: ariyendathu", "Nehru Trophy kaanaan pokumbol (usually 2nd Saturday of August; check the date)",
+               "Gulf school holidays-il naattil varumbol", "October-March vs April-May vs June-September: eathu samayam?"],
+    "food": ["Houseboat-il enthokke food kittum? (ask which meals are included)", "Karimeen kittumo? (ask)", "Veg maathram ulla family-ku?", "Kuttikalkkum ammachikkum mild food"],
+    "route": ["5 manikkoor-il sherikkum enthokke kaanum?", "Vembanad lake vs village canals", "Kuttanad: kadalinekkaal thaazhe ulla paadangal", "Raathri boat evide nirthum? (ask)"],
+    "check": ["AC raathri maathram aano? Booking-nu munpu chodikkuka", "Boat photo pole thanne aano? Recent video chodikkuka", "What's included: meals, AC hours, cruise hours, check-in/out (ask in writing)",
+              "Cruise samayam kuranjaal? Munpe timings WhatsApp-il vaangi vekkuka", "Advance koduthaal receipt venam", "Mazha vannaal cancellation rule enthaanu?"],
+    "shikara": ["Shikara enthinu? Valiya boat-inu pokaan pattaatha cheriya canals", "Raavile shikara + overnight boat combo"],
+    "school": ["School trip-nu life jacket ellaarkkum venam", "Students-ne deck-il engane nokkanam?"],
+    "shoot": ["Pre-wedding shoot-nu best light eppol?", "Drone parattaamo? (check India's drone rules first)"],
+    "plan": ["Kochi airport-il ninnu Alleppey engane pokaam?", "Oru divasam maathram undenkil Alleppey plan", "Boat-inu munpe enthokke pack cheyyanam? (ID, repellent, sunscreen)",
+             "Tamil Nadu / Karnataka-il ninnu varunnavar ariyendathu"],
+}
+HOOK_RULES = ("HOOK (most important, decides reach): the reel opens with ONE real question from REAL QUESTIONS, said as the very first line "
+              "(no greeting, no 'hi', no name first) and the same words are the on-screen title. 6-9 words, names a specific person, fear or decision, "
+              "and has a number or a contrast where natural (e.g. 'Booking-nu munpu ee 3 karyam chodikkanam', 'Raathri houseboat odumo? Illa: ithaanu sathyam', "
+              "'Day cruise aano overnight aano? 15 second-il theerumanikkaam'). Then 2-3 fast, useful answers, then a punchline worth sending to a travel partner. "
+              "Use the words people search: 'boat house' / 'houseboat', 'Alleppey', 'day cruise', 'package' in the caption's first line (never a price).")

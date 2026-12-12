@@ -126,6 +126,7 @@ def ask(t, n, start):
             "SHARE REEL: make one of the reels a 'send this to someone' reel: its end line names the person who needs it (a friend starting a shop, a brother in the Gulf, ...) "
             "and all three captions end with a short line asking to send it to that person (instead of the question).\n"
             f"SEGMENTS: {segs}\nSCENES: {list(SC)}\nCTA 0 = {ctas[0][0] if ctas else ''} ; CTA 1 = {ctas[1][0] if len(ctas) > 1 else ''}\n"
+            f"REAL QUESTIONS PEOPLE ASK (build EACH script around a different one of these, say it naturally in Malayalam):\n" + "\n".join("- " + q for q in getattr(topics, "QUESTIONS", {}).get(t, [])) + "\n" + getattr(topics, "HOOK_RULES", "") + "\n"
             f"FACTS:\n{facts(t)}\n\nCOVERAGE MAP (pick angles not yet covered, beginner basics first):\n{curriculum(t)}\n\n"
             f"GLOSSARY:\n{glossary()}\n\nAVOID (hooks already used):\n" + "\n".join(avoid[-40:]) + lessons())
     def ok(o):
@@ -203,6 +204,7 @@ def ask_toon(t, n):
             f"PREVIOUS EPISODE {last.get('ep')}: hook {last['hook']!r}; lesson {last.get('rules')}; teaser for next: {last.get('next')!r}\n"
             f"Write episodes {last.get('ep', 0) + 1} to {last.get('ep', 0) + n} ({n} episodes).\nSEGMENTS: {topics.SEGMENTS.get(t)}\n"
             f"CTA 0 = {topics.CTAS[t][0][0]} ; CTA 1 = {topics.CTAS[t][1][0] if len(topics.CTAS[t]) > 1 else ''}\n"
+            + "REAL QUESTIONS PEOPLE ASK (one per episode/script):\n" + "\n".join("- " + q for q in getattr(topics, "QUESTIONS", {}).get(t, [])) + "\n" + getattr(topics, "HOOK_RULES", "") + "\n"
             f"FACTS:\n{facts(t)}\n\nCOVERAGE MAP:\n{curriculum(t)}\n\nGLOSSARY:\n{glossary()}\n\nAVOID (hooks already used):\n" + "\n".join(avoid[-30:]))
     def ok(o):
         e = o.get("episodes")
@@ -283,6 +285,7 @@ def ask_desk(t, n):
     who = "; ".join(f"script {i + 1}: example person {e} ({'woman, അവൾ' if voice.is_female(e) else 'man, അവൻ'})" for i, e in enumerate(ex))
     user = (f"TOPIC: {t}\nWrite {n} desk scripts, each on a different angle. {who}.\nSEGMENTS: {topics.SEGMENTS.get(t)}\n"
             f"CTA 0 = {topics.CTAS[t][0][0]} ; CTA 1 = {topics.CTAS[t][1][0] if len(topics.CTAS[t]) > 1 else ''}\n"
+            + "REAL QUESTIONS PEOPLE ASK (one per episode/script):\n" + "\n".join("- " + q for q in getattr(topics, "QUESTIONS", {}).get(t, [])) + "\n" + getattr(topics, "HOOK_RULES", "") + "\n"
             + ("FOUNDER TIPS: use ONLY a tip from FACTS and name its source (study or law) in a line.\n" if t == "hacks" else "")
             + f"FACTS:\n{facts(t)}\n\nCOVERAGE MAP:\n{curriculum(t)}\n\nGLOSSARY:\n{glossary()}\n\nAVOID (hooks already used):\n" + "\n".join(avoid[-30:]) + lessons())
     def ok(o):
