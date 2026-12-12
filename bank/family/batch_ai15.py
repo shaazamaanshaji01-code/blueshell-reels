@@ -1,0 +1,36 @@
+# family: written by a free AI (gemini / gemini-3.5-flash) via factory/ai_writer.py. Same rules as ops/scheduled_tasks/refill.md.
+import importlib.util, os
+_s = importlib.util.spec_from_file_location("h", os.path.join(os.path.dirname(__file__), "..", "_topic_helpers.py")); _h = importlib.util.module_from_spec(_s); _s.loader.exec_module(_h)
+duo, toon, chat, lst, car, tip, quiz, contact, S, C, T, topics = _h.duo, _h.toon, _h.chat, _h.lst, _h.car, _h.tip, _h.quiz, _h.contact, _h.S, _h.C, _h.T, _h.topics
+desk = _h.desk
+
+duo('fmd065', 'kids_small', 'A', 'balcony', 'കുട്ടികളുമായി പോകുമ്പോൾ\nഇത് മുൻകൂട്ടി വാട്സാപ്പിൽ വാങ്ങൂ!', [('A', 'wide', 'വിവേക്, കുട്ടികൾക്ക് കഴിക്കാൻ പറ്റിയ ഭക്ഷണം ബോട്ടിൽ കിട്ടുമോ?'), ('V', 'V', 'അമ്മൂ, അത് ബോട്ടുകാരോട് നേരിട്ട് ചോദിച്ച് ഉറപ്പാക്കേണ്ടേ?'), ('A', 'A', 'അതെ, കുട്ടികൾക്ക് എരിവില്ലാത്ത ഭക്ഷണം കിട്ടുമോ എന്ന് വാട്സാപ്പിൽ എഴുതി വാങ്ങണം.'), ('V', 'wide', 'എല്ലാ ബോട്ടിലും മെനു ഒരേപോലെ ആവണമെന്നില്ല.')],
+ 'കുട്ടികളുടെ ഭക്ഷണം\nവാട്സാപ്പിൽ ഉറപ്പാക്കൂ!', topics.CTAS['family'][0], theme='crm',
+ cap_ml='കുട്ടികളുമായി ഹൗസ്ബോട്ട് യാത്ര പ്ലാൻ ചെയ്യുമ്പോൾ ഭക്ഷണത്തെക്കുറിച്ച് കൃത്യമായി ചോദിക്കണം. എരിവ് കുറഞ്ഞ ഭക്ഷണം ലഭ്യമാണോ എന്ന് ബോട്ടുടമയോട് വാട്സാപ്പിൽ ചോദിച്ച് ഉറപ്പുവരുത്തുക. ഓരോ ബോട്ടിലെയും മെനു വ്യത്യസ്തമായിരിക്കും. കുട്ടികൾക്കായി എന്തൊക്കെ മുൻകരുതലുകൾ എടുക്കാറുണ്ട്?',
+ cap_en='When planning a houseboat trip with kids, always ask about the food menu in advance. Get confirmation on WhatsApp regarding mild or less spicy food for children. Menus vary from boat to boat. What arrangements do you make for kids during travel?',
+ cap_mg='Kuttikalumaayi houseboat yaathra plan cheyyumbol bhaksanathekurichu krithyamaayi chodikkanam. Erivu kuranja bhaksanam labhyamaano ennu boat-udamayoat WhatsApp-il chodichu urappavuruthuka. Oaro boat-ileyum menu vyathyasthamaayirikkum. Kuttikalakkaayi enthokke munkaruthalukal edukkaarund?')
+
+duo('fmd066', 'elders_trip', 'B', 'veranda', 'പ്രായമായവർക്ക് ബാത്ത്റൂം\nഉപയോഗിക്കാൻ എളുപ്പമാണോ?', [('A', 'wide', 'ബാലാ, വയസ്സായവർക്ക് ബോട്ടിലെ ടോയ്\u200cലറ്റ് ഉപയോഗിക്കാൻ ബുദ്ധിമുട്ടാകുമോ?'), ('V', 'V', 'ശാന്തേ, മുറികളുടെയും ടോയ്\u200cലറ്റിന്റെയും സൗകര്യം മുൻകൂട്ടി ചോദിക്കണം.'), ('A', 'A', 'അതെ, പടികളും ബാത്ത്റൂം സൗകര്യങ്ങളും എങ്ങനെയെന്ന് വാട്സാപ്പിൽ ചോദിച്ച് മനസ്സിലാക്കൂ.'), ('V', 'wide', 'ഓരോ ബോട്ടിലെയും മുറികളുടെ ഘടന വ്യത്യസ്തമാണ്.')],
+ 'മുറികളുടെ സൗകര്യം\nനേരത്തെ ചോദിക്കൂ!', topics.CTAS['family'][0], theme='faq',
+ cap_ml='പ്രായമായവരുമായി യാത്ര ചെയ്യുമ്പോൾ ബോട്ടിലെ ബാത്ത്റൂം, ബെഡ്\u200cറൂം സൗകര്യങ്ങൾ മുൻകൂട്ടി ചോദിച്ചറിയണം. പടികൾ കയറാനും ടോയ്\u200cലറ്റ് ഉപയോഗിക്കാനും ബുദ്ധിമുട്ടില്ലെന്ന് ഉറപ്പാക്കുക. വാട്സാപ്പിൽ വിവരങ്ങൾ എഴുതി വാങ്ങുന്നത് നല്ലതാണ്. നിങ്ങളുടെ വീട്ടിലെ പ്രായമായവർക്ക് ഇത്തരം യാത്രകൾ ഇഷ്ടമാണോ?',
+ cap_en='When traveling with elders, check the accessibility of bedrooms and toilets in advance. Ask the boat operator on WhatsApp about steps and bathroom design. Accessibility features vary by boat. Do the elders in your family enjoy water trips?',
+ cap_mg='Praayamaayavarumaayi yaathra cheyyumbol boat-ile bathroom, bedroom saukaryangal munkutti chodichariyanam. Padikal kayaraanum toilet upayogikkaanum budhimuttillennu urappaakkuka. WhatsApp-il vivarangal ezhuthi vaangunnathu nallathaannu. Ningalude veettile praayamaayavarkku itharam yaathrakal ishtamaano?')
+
+duo('fmd067', 'non_swimmers', 'A', 'jetty', 'നീന്തൽ അറിയില്ലേ?\nഡെക്കിൽ ഇറങ്ങുമ്പോൾ ശ്രദ്ധിക്കൂ!', [('A', 'wide', 'അജ്മലേ, നീന്തൽ അറിയാത്തവർ തുറസ്സായ ഡെക്കിൽ നിൽക്കുന്നത് സുരക്ഷിതമാണോ?'), ('V', 'V', 'ഫാത്തിമാ, ലൈഫ് ജാക്കറ്റ് ഇല്ലാതെ നിൽക്കാൻ പാടില്ല അല്ലേ?'), ('A', 'A', 'അതെ, നീന്തൽ അറിയില്ലെങ്കിൽ തുറസ്സായ സ്ഥലങ്ങളിൽ ലൈഫ് ജാക്കറ്റ് നിർബന്ധമാണ്.'), ('V', 'wide', 'സുരക്ഷ എപ്പോഴും ഉറപ്പാക്കി വേണം യാത്ര ചെയ്യാൻ.')],
+ 'നീന്തൽ അറിയില്ലെങ്കിൽ\nലൈഫ് ജാക്കറ്റ് നിർബന്ധം!', topics.CTAS['family'][0], theme='new',
+ cap_ml='നീന്തൽ അറിയാത്തവർ ഹൗസ്ബോട്ടിന്റെ തുറസ്സായ ഡെക്കിൽ നിൽക്കുമ്പോൾ എപ്പോഴും ലൈഫ് ജാക്കറ്റ് ധരിക്കണം. സുരക്ഷയ്ക്കാണ് ഒന്നാം സ്ഥാനം നൽകേണ്ടത്. ബോട്ടിൽ എല്ലാവർക്കും അനുയോജ്യമായ ജാക്കറ്റുകൾ ഉണ്ടെന്ന് ഉറപ്പാക്കുക. യാത്രകളിൽ നിങ്ങൾ സുരക്ഷാ ജാക്കറ്റ് ഉപയോഗിക്കാറുണ്ടോ?',
+ cap_en='Non-swimmers must always wear a life jacket on open decks of a houseboat. Safety should always come first during your trip. Ensure proper fitting life jackets are available on board. Do you always wear life jackets during water trips?',
+ cap_mg='Neenthal ariyaathavar houseboat-inte thurassaya deck-il nilkkumbol eppozhum life jacket dharikkanam. Surakshaykkaannu onnaam sthaanam nalkendathu. Boat-il ellaavarkkum anuyojyamaaya jacketukal undennu urappaakkuka. Yaathrakalil ningal suraksha jacket upayogikkaarundo?')
+
+duo('fmd068', 'elders_trip', 'A', 'jetty', 'പ്രായമായവർ ബോട്ടിൽ കയറുമ്പോൾ\nഈ ഗാപ് ശ്രദ്ധിച്ചോ?', [('A', 'wide', 'അജ്മലേ, വയസ്സായവർക്ക് ജെട്ടിയിൽ നിന്ന് ബോട്ടിലേക്ക് കയറാൻ പ്രയാസമാകുമോ?'), ('V', 'V', 'ഫാത്തിമാ, ജെട്ടിയും ബോട്ടും തമ്മിലുള്ള അകലം പേടിയാണല്ലേ?'), ('A', 'A', 'അതെ, കയറാൻ പടികളുണ്ടോ എന്നും സഹായിക്കാൻ ആളുണ്ടോ എന്നും ചോദിക്കണം.'), ('V', 'wide', 'ബോട്ടിന്റെ ഘടന അനുസരിച്ച് കയറാനുള്ള സൗകര്യം മാറും.')],
+ 'ബോട്ടിൽ കയറാനുള്ള സൗകര്യം\nചോദിച്ച് മനസ്സിലാക്കൂ!', topics.CTAS['family'][0], theme='faq',
+ cap_ml='പ്രായമായവർ ജെട്ടിയിൽ നിന്ന് ബോട്ടിലേക്ക് കയറുമ്പോൾ ശ്രദ്ധിക്കണം. ജെട്ടിയും ബോട്ടും തമ്മിലുള്ള വിടവും പടികളുടെ സൗകര്യവും എങ്ങനെയെന്ന് ബോട്ടുടമയോട് മുൻകൂട്ടി ചോദിക്കുക. സുരക്ഷിതമായ കയറ്റം ഉറപ്പാക്കാൻ വാട്സാപ്പിൽ വിവരങ്ങൾ വാങ്ങാം. നിങ്ങളുടെ കുടുംബത്തിലെ മുതിർന്നവരുമായി യാത്ര ചെയ്യാറുണ്ടോ?',
+ cap_en='Pay attention when elders board the boat from the jetty. Check with the operator about the boarding steps and the gap between jetty and boat. Getting details on WhatsApp helps plan better. Have you traveled with senior citizens on houseboats?',
+ cap_mg='Praayamaayavar jetty-yil ninnu boat-ilekku kayarumbol ശ്രദ്ധിക്കണം. Jetty-yum boat-um thammilulla vidavum padikalude saukaryavum enganeyennu boat-udamayoat munkutti chodikkuka. Surakshithamaaya kayattam urappaakkaan WhatsApp-il vivarangal vaangaam. Ningalude kudumbathile muthirnavarumaayi yaathra cheyyaarundo?')
+
+duo('fmd069', 'kids_small', 'A', 'houseboat', 'മുകളിലത്തെ ഡെക്കിൽ കുട്ടികൾ\nഒറ്റയ്ക്ക് നിൽക്കാമോ?', [('A', 'wide', 'ബൈജൂ, കുട്ടികൾ ബോട്ടിലെ മുകളിലത്തെ ഡെക്കിൽ പോയി കളിക്കുന്നത് സുരക്ഷിതമാണോ?'), ('V', 'V', 'ലക്ഷ്മീ, അവിടെ എപ്പോഴും മുതിർന്നവരുടെ ശ്രദ്ധ വേണം അല്ലേ?'), ('A', 'A', 'അതെ, മുകളിലത്തെ ഡെക്കിലും വശങ്ങളിലും കുട്ടികളെ എപ്പോഴും ശ്രദ്ധിക്കണം.'), ('V', 'wide', 'അശ്രദ്ധ ഒഴിവാക്കിയാൽ യാത്ര കൂടുതൽ സന്തോഷകരമാകും.')],
+ 'കുട്ടികളുടെ സുരക്ഷ\nഎപ്പോഴും ശ്രദ്ധിക്കൂ!', topics.CTAS['family'][0], theme='new',
+ cap_ml='ഹൗസ്ബോട്ടിന്റെ മുകളിലത്തെ ഡെക്കിലും വശങ്ങളിലും കുട്ടികൾ നിൽക്കുമ്പോൾ മുതിർന്നവരുടെ ശ്രദ്ധ എപ്പോഴും ഉണ്ടായിരിക്കണം. ചെറിയൊരു അശ്രദ്ധ പോലും ഒഴിവാക്കാൻ ശ്രദ്ധിക്കുക. ലൈഫ് ജാക്കറ്റുകൾ ധരിപ്പിക്കാനും മറക്കരുത്. കുട്ടികളുമൊത്തുള്ള യാത്രകളിൽ നിങ്ങൾ നൽകുന്ന പ്രധാന ശ്രദ്ധ എന്താണ്?',
+ cap_en='Children should always be supervised by adults near the edges and on the upper deck of a houseboat. Never leave kids unattended during the cruise. Always ensure safety measures are met. What safety tips do you follow while traveling with kids?',
+ cap_mg='Houseboat-inte mukalilathe deck-ilum vashangalilum kuttikal nilkkumbol muthirnavarude shraddha eppozhum undaayirikkanam. Cheriyoru ashraddha polum ozhivakkaan shraddhikkuka. Life jacketukal dharippikkaanum marakkarithu. Kuttikalumothulla yaathrakalil ningal nalkunna pradhaana shraddha enthannu?')
+
