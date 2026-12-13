@@ -54,6 +54,9 @@ jobs:
         id: build
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           POSTED_URL: https://blueshell-autopilot.shaazamaanshaji01.workers.dev/public/posted
           STOCK_TARGET: ${{ inputs.stock_target || '220' }}
           CAROUSEL_TARGET: "140"

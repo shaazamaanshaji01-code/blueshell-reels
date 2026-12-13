@@ -85,7 +85,14 @@ def build(s, out, seed=0):
     if hk and not hk.endswith(("?", ".", "!")): hk += "?"
     try:
         import speak_ml
-        if hk and speak_ml.unknown_latin(hk): print("hook not spoken (English/Manglish words the voice cannot read):", hk, flush=True); hk = ""
+        if hk and speak_ml.unknown_latin(hk):   # 13 Dec (owner): rewrite English/Manglish hooks into Malayalam script with a free AI, so every reel opens with the spoken question
+            try:
+                import ai_router
+                ans, _, _ = ai_router.chat([{"role": "system", "content": "Rewrite this Instagram reel hook as ONE short, natural Malayalam question in Malayalam script only (no English letters). Keep the meaning. Reply as JSON {\"q\": \"...\"}."}, {"role": "user", "content": hk}], json_mode=True, max_tokens=200, temperature=0.3, timeout=40)
+                q = str((ans or {}).get("q", "")).strip()
+                hk = q if q and not speak_ml.unknown_latin(q) else ""
+            except Exception as e: print("hook rewrite failed:", e, flush=True); hk = ""
+            if not hk: print("hook not spoken (could not convert to Malayalam)", flush=True)
     except Exception: pass
     LINES = ([("A", "wide", hk)] if hk else []) + list(s["lines"])
     for i, (who, cam, txt) in enumerate(LINES):
