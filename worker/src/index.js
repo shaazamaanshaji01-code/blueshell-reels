@@ -189,7 +189,7 @@ async function quotaLeft(env) {   // posts left in Instagram's rolling 24 h wind
 }
 const MIN_V = 13;   // 13 Dec (owner): only reels whose hook question is spoken first (build v13)
 const MIN_V_OLD = 12;
-const minV = m => ((m.items || []).filter(i => !i.posted && (i.v || 1) >= MIN_V).length >= 10 ? MIN_V : MIN_V_OLD);   // 13 Dec: keep posting v12 until 10+ new v13 reels exist, then only v13          // 11 Dec (owner): only reels with the spoken call to action + clear keyword pill (build v12) may post
+const _mvC = new WeakMap(); const minV = m => { if (!_mvC.has(m)) _mvC.set(m, (m.items || []).filter(i => !i.posted && (i.v || 1) >= MIN_V).length >= 10 ? MIN_V : MIN_V_OLD); return _mvC.get(m); };   // 13 Dec: keep posting v12 until 10+ new v13 reels exist, then only v13          // 11 Dec (owner): only reels with the spoken call to action + clear keyword pill (build v12) may post
 const TRIAL_DAY = 3;      // trial reels per day at most (API cap, 6 Dec)
 const TRIAL_SHARE = 0.4; // share of reels posted as trial reels (non-followers first) while the feature is available
 
