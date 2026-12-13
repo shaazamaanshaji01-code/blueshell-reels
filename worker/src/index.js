@@ -1505,7 +1505,7 @@ async function handleWebhook(env, body) {
       }
       const kw = m[1].toUpperCase();
       if (ch.value.from?.id && !VOICE_TEST.has(who) && !(await claimOnce(env, `kwc:${ch.value.from.id}:${ch.value.media?.id}:${kw}`, 86400))) { await log(env, `@${who} repeated ${kw} on the same post: answered once`);
-        if (await claimOnce(env, `kwrep:${ch.value.from.id}:${ch.value.media?.id}:${kw}`, 86400)) { try { await graph(env, `${ch.value.id}/replies`, { message: `@${who} You've already commented ${kw} here 🙂 We've sent it to your DM 📩 (check Message requests if it's not in your inbox)` }); } catch (e) {} }   // 13 Dec (owner): tell repeaters once
+        { try { await graph(env, `${ch.value.id}/replies`, { message: `@${who} You've already commented ${kw} here 🙂 We've sent it to your DM 📩 (check Message requests if it's not in your inbox)` }); } catch (e) {} }   // 13 Dec (owner): every repeat within 24 h gets this reply
         continue; }
       try {
         // Until Meta lets the app read incoming DMs (flag dm_inbound), the one private reply carries the whole resource + the callback form.
