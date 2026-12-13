@@ -607,7 +607,9 @@ async function botReply(env, thread, topic = "co", lang = "en") {   // topic "le
   try {
     const r = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", { messages: [{ role: "system", content: BOT[topic]().sys + "\n" + LANG_LINE[lang] + (lang === "ml" ? "\n" + ML_STYLE : "") + "\n" + DISCOVERY + "\n" + FACT_RULES + OWN + UPD }, ...thread.slice(-12).map(m => ({ role: m.role, content: m.content }))], max_tokens: lang === "ml" ? 450 : 220 });   // Malayalam script needs many more tokens per sentence
     const t = noNumber(wholeSentences((r.response || "").trim())); if (t && !(lang === "ml" && BOOKISH_ML.test(t))) return t;   // stiff Malayalam: use the hand-written fallback instead   // 29 Nov: never send a cut-off reply
-  } catch (e) { await log(env, `AI unavailable, using fallback: ${String(e.message).slice(0, 80)}`); }
+  } catch (e) { await log(env, `Workers AI unavailable, trying Gemini: ${String(e.message).slice(0, 80)}`); }
+  { const g = noNumber(wholeSentences(await geminiMl(env, BOT[topic]().sys + "\n" + LANG_LINE[lang] + "\n" + DISCOVERY + "\n" + FACT_RULES + OWN + UPD, thread))); if (g) return g; }   // 13 Dec: Gemini backup so the chat never drops to canned replies
+  await log(env, "AI unavailable (Workers AI + Gemini), using fallback");
   return fallbackReply(thread, topic, lang);
 }
 const BTN = /^(english|മലയാളം|follow ചെയ്തു ✅|help me plan|day or overnight\?|what to ask\?|private boat\?|surprise ideas|safe with kids\?|elders boarding\?|one boat or two\?|group checklist|team checklist|what to bring\?|monsoon trip\?|boat race days|veg options\?|kids' food|lake or canals\?|full checklist|how long\?|best time\?|safety checklist|big groups\?|best light\?|drone rules\?|getting there|something else|yes,? send it|send it again)\s*$/i;
@@ -1415,7 +1417,8 @@ async function handleWebhook(env, body) {
       }
       if (meta.pending_kw && KEYWORD_REPLY[meta.pending_kw]) {
         // soft follow gate: ask to follow, re-check when they say they did, and after two tries send it anyway (never block a lead)
-        if (prof.follows === false && (meta.follow_asks || 0) < 2 && !meta.served) {
+        if (meta.fa_kw !== meta.pending_kw) { meta.fa_kw = meta.pending_kw; meta.follow_asks = 0; }   // 13 Dec (owner): follow check for EVERY keyword, not only the first one
+        if (prof.follows === false && (meta.follow_asks || 0) < 2 && !(meta.served_kw?.[meta.pending_kw])) {
           meta.follow_asks = (meta.follow_asks || 0) + 1;
           reply = lang === "ml" ? (meta.follow_asks === 1 ? FOLLOW_ASK_ML : FOLLOW_RECHECK_ML) : (meta.follow_asks === 1 ? FOLLOW_ASK : FOLLOW_RECHECK); buttons = [lang === "ml" ? "Follow ചെയ്തു ✅" : "I've followed ✅"];
           await log(env, `follow check @${meta.username || uid}: not following (ask ${meta.follow_asks})`);
@@ -1506,7 +1509,7 @@ async function handleWebhook(env, body) {
         continue; }
       try {
         // Until Meta lets the app read incoming DMs (flag dm_inbound), the one private reply carries the whole resource + the callback form.
-        const inbound = await env.STATE.get("dm_inbound");
+        const inbound = (await env.STATE.get("dm_inbound")) !== "0";   // 13 Dec: on by default (comment -> opener, language, follow check, then guide)
         let hook = "", point = ""; try { const mf = await manifest(env); const it = [...(mf.items || []), ...(mf.carousels || []), ...(mf.posters || [])].find(i => i.id === item); hook = (it?.caption || "").split("\n")[0].replace(/["“”]/g, "").trim(); point = it?.point || ""; } catch (e0) {}
         const mlc = /[\u0D00-\u0D7F]/.test(ch.value.text);   // comment written in Malayalam script: Malayalam opener (the guide itself is English)
         const r = inbound ? await sendMsg(env, { comment_id: ch.value.id }, (mlc ? KEYWORD_OPENER_ML : KEYWORD_OPENER[kw]) + "\n\nEnglish or Malayalam? 👇\nഇംഗ്ലീഷ് വേണോ മലയാളം വേണോ?", LANG_BTNS)
