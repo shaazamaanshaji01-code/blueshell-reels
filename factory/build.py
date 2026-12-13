@@ -12,7 +12,7 @@ import topics
 LIB = f"{ROOT}/library"; os.makedirs(f"{LIB}/media", exist_ok=True)
 MAN = f"{LIB}/manifest.json"
 POSTER_V = 2   # bump when the poster look changes: unposted posters get re-rendered
-VERSION = 12   # v12 (11 Dec): keyword pill says "comment X", spoken call to action, longer closing screen.  bump when voices/look change: unposted reels from older versions get rebuilt
+VERSION = 13   # v13 (13 Dec): the hook question is spoken first (reels no longer start mid-conversation). v12: keyword pill, spoken CTA, longer closing screen
 # One-off re-renders of single unposted reels whose script text changed after they were built (no VERSION bump):
 # id -> cutoff time; a reel built before the cutoff is rebuilt once, first in the run, then its new build time is past it.
 REDO = {"ut013": 1796342564, "wbd111": 1796342564, "gt010": 1796342564,   # 4 Dec: DPIIT / LLP, KYC, GST / GSTIN explained (GLOSSARY rule)

@@ -1,3 +1,4 @@
+import re
 """3D two-person dialogue reel in one of ~50 Kerala / Gulf locations; background sound varies per reel."""
 import json, math
 import numpy as np
@@ -79,7 +80,15 @@ def build(s, out, seed=0):
     rng = np.random.default_rng(seed)
     t = 0.15; segs = []   # no silent intro: the first line is heard at once, the hook stays on screen above it
     wavs = []
-    for i, (who, cam, txt) in enumerate(s["lines"]):
+    # 13 Dec (owner): reels felt like they started in the middle. A speaks the hook question first, so the viewer knows the topic at once.
+    hk = re.sub(r"[^\w\s?.,!\u0D00-\u0D7F-]", "", " ".join(str(s.get("hook", "")).split("\n"))).strip()
+    if hk and not hk.endswith(("?", ".", "!")): hk += "?"
+    try:
+        import speak_ml
+        if hk and speak_ml.unknown_latin(hk): print("hook not spoken (English/Manglish words the voice cannot read):", hk, flush=True); hk = ""
+    except Exception: pass
+    LINES = ([("A", "wide", hk)] if hk else []) + list(s["lines"])
+    for i, (who, cam, txt) in enumerate(LINES):
         w = say(txt, VOICE[who]); vd = wav_len(w); wavs.append((t, w))
         segs.append(dict(kind="line", who=who, cam=cam, txt=txt, t0=t, t1=t + vd + 0.12, vd=vd)); t += vd + 0.12
     # BlueShell 11 Dec (owner): a spoken call to action as the last line (the keyword itself is on screen; the voice says what to do)

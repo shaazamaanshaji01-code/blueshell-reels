@@ -32,6 +32,7 @@ a faceless page with houseboat and shikara trip tips for people planning a trip 
 The content is informative awareness about houseboat trips, never an advert for any boat.
 HARD RULES (a script that breaks any of them is thrown away):
 - Facts ONLY from the FACTS block. If unsure, leave it out. Never invent numbers, dates, distances, durations, routes or names of places.
+- 13 Dec (owner): the HOOK is spoken first, so it must be a complete question a stranger understands alone (who/what/situation), e.g. "ഇൻസ്റ്റഗ്രാം പേജ് ഉണ്ടെങ്കിൽ വെബ്സൈറ്റ് വേണോ?". The FIRST dialogue line must also make sense on its own: never start mid-conversation or with words like 'that', 'this', 'it' referring to something not yet said.
 - Never state a price, rate, package, discount, offer, deal or anything "free". Never promise availability, weather, a route, a dish, a view or any result.
 - Routes, cruising hours, AC hours, check-in and check-out times, menus, bedrooms and guest limits VARY by boat and day: never state them as fixed; teach what to ASK and to get it in writing on WhatsApp.
 - NEVER mention licences, registration, surveys, insurance or classifications of boats, never tell people to check them, and never name, blame or warn about any boat or operator.

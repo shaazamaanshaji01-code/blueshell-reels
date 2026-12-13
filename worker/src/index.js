@@ -187,7 +187,8 @@ async function quotaLeft(env) {   // posts left in Instagram's rolling 24 h wind
   try { const r = await graph(env, `${env.IG_USER_ID}/content_publishing_limit`, { fields: "config,quota_usage" }, "GET"); const d = r.data?.[0]; return (d?.config?.quota_total ?? 100) - (d?.quota_usage ?? 0); }
   catch (e) { return null; }
 }
-const MIN_V = 12;          // 11 Dec (owner): only reels with the spoken call to action + clear keyword pill (build v12) may post
+const MIN_V = 13;   // 13 Dec (owner): only reels whose hook question is spoken first (build v13)
+const MIN_V_OLD = 12;          // 11 Dec (owner): only reels with the spoken call to action + clear keyword pill (build v12) may post
 const TRIAL_DAY = 3;      // trial reels per day at most (API cap, 6 Dec)
 const TRIAL_SHARE = 0.4; // share of reels posted as trial reels (non-followers first) while the feature is available
 
