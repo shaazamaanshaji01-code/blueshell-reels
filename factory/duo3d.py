@@ -81,19 +81,24 @@ def build(s, out, seed=0):
     t = 0.15; segs = []   # no silent intro: the first line is heard at once, the hook stays on screen above it
     wavs = []
     # 13 Dec (owner): reels felt like they started in the middle. A speaks the hook question first, so the viewer knows the topic at once.
+    # 13 Dec (owner, 2nd fix): a short hook alone still felt like joining mid-conversation. A free AI writes ONE complete opening
+    # line for A (addressed to V by name) that states the situation and asks the real question, so a stranger understands at once.
     hk = re.sub(r"[^\w\s?.,!\u0D00-\u0D7F-]", "", " ".join(str(s.get("hook", "")).split("\n"))).strip()
     if hk and not hk.endswith(("?", ".", "!")): hk += "?"
     try:
-        import speak_ml
-        if hk and speak_ml.unknown_latin(hk):   # 13 Dec (owner): rewrite English/Manglish hooks into Malayalam script with a free AI, so every reel opens with the spoken question
-            try:
-                import ai_router
-                ans, _, _ = ai_router.chat([{"role": "system", "content": "Rewrite this Instagram reel hook as ONE short, natural Malayalam question in Malayalam script only (no English letters). Keep the meaning. Reply as JSON {\"q\": \"...\"}."}, {"role": "user", "content": hk}], json_mode=True, max_tokens=200, temperature=0.3, timeout=40)
-                q = str((ans or {}).get("q", "")).strip()
-                hk = q if q and not speak_ml.unknown_latin(q) else ""
-            except Exception as e: print("hook rewrite failed:", e, flush=True); hk = ""
-            if not hk: print("hook not spoken (could not convert to Malayalam)", flush=True)
-    except Exception: pass
+        import speak_ml, ai_router
+        first = " / ".join(f"{w}: {x}" for w, _, x in list(s["lines"])[:3])
+        ans, _, _ = ai_router.chat([{"role": "system", "content": f"You write the OPENING spoken line of a short Malayalam Instagram reel. {nm[0]} speaks first, to {nm[1]} (call them by name). In ONE or TWO short sentences, say the situation in plain words AND ask the real question, so a stranger who just started watching understands the topic at once. Malayalam script only, no English letters (write words like website/app/online in Malayalam script). No greetings, no prices. Reply as JSON {{\"line\": \"...\"}}."}, {"role": "user", "content": f"Hook: {hk}\nThe dialogue that follows: {first}"}], json_mode=True, max_tokens=250, temperature=0.4, timeout=40)
+        op = str((ans or {}).get("line", "")).strip()
+        if op and not speak_ml.unknown_latin(op) and 8 <= len(op) <= 220: hk = op
+        elif speak_ml.unknown_latin(hk): hk = ""
+    except Exception as e:
+        print("opening line AI failed, using the hook:", e, flush=True)
+        try:
+            import speak_ml
+            if speak_ml.unknown_latin(hk): hk = ""
+        except Exception: pass
+    if not hk: print("no spoken opening for this reel", flush=True)
     LINES = ([("A", "wide", hk)] if hk else []) + list(s["lines"])
     for i, (who, cam, txt) in enumerate(LINES):
         w = say(txt, VOICE[who]); vd = wav_len(w); wavs.append((t, w))
