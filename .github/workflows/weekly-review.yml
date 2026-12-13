@@ -4,7 +4,7 @@ name: weekly-review
 on:
   schedule: [{ cron: "11 1 * * 0" }]
   workflow_dispatch: {}
-concurrency: { group: bank-writers, cancel-in-progress: false }
+concurrency: { group: weekly-review, cancel-in-progress: false }   # 13 Dec: own group (in bank-writers it was cancelled by queued ai-writer runs)
 permissions: { contents: write, actions: write }
 jobs:
   review:
