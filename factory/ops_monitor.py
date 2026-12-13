@@ -109,7 +109,7 @@ def main():
     kinds = collections.Counter(p.get("kind") for p in last)
     notes.append(f"Posts in the last 24 h: {len(last)} ({', '.join(f'{k} {v}' for k, v in kinds.most_common())})")
     _age = (datetime.datetime.utcnow() - datetime.datetime(2026, 12, 11)).days   # BlueShell ramp: 10 / 20 / 30 / up to 44 a day
-    PER_DAY = 10 if _age < 7 else 20 if _age < 14 else 30 if _age < 21 else 44
+    PER_DAY = 25 if _age < 3 else 44   # 13 Dec: faster ramp 25/50/limit (Instagram allows ~50 posts a day now)
     if _age >= 1 and len(last) < PER_DAY * 0.6: issues.append(f"only {len(last)} posts in the last 24 h (plan: {PER_DAY} a day)")
     judged = [p for p in posts if 2.5 * day < now - ts(p) < 5.5 * day and p.get("reach") is not None]
     if judged:

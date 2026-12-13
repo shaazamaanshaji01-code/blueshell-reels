@@ -76,7 +76,7 @@ async function reelMaxPlan(env, day) {
   // BlueShell (owner, 11 Dec): reels only, ramp from go-live (KV start_day, set on the first posting day) to Instagram's real limit.
   let sd = await env.STATE.get("start_day"); if (!sd) { sd = day; await env.STATE.put("start_day", sd); }
   const age = Math.floor((Date.parse(day) - Date.parse(sd)) / 86400e3);
-  let total = age < 7 ? 10 : age < 14 ? 20 : age < 21 ? 30 : 100;   // 100 = "as many as the limit allows" (cut to the quota below)
+  let total = age < 3 ? 25 : age < 6 ? 50 : 100;   // 13 Dec (owner): faster ramp 25 -> 50 -> the limit (was 10/20/30 weekly)   // 100 = "as many as the limit allows" (cut to the quota below)
   // 29 Nov night: size the day from Instagram's REAL limit (content_publishing_limit quota_total: 50 since 28 Nov, was 100).
   // reel_cap 21 was set only because of the 50 limit, so it is ignored automatically on days Instagram allows 100 again.
   let qt = 100; try { const r0 = await graph(env, `${env.IG_USER_ID}/content_publishing_limit`, { fields: "config" }, "GET"); qt = +(r0.data?.[0]?.config?.quota_total || 100); } catch (e) {}
@@ -89,7 +89,7 @@ async function reelMaxPlan(env, day) {
   const live = Object.keys(TOPICS).filter(t => day >= TOPICS[t].stages[0].from);
   const dn = Math.floor(Date.parse(day + "T00:00:00Z") / 86400e3);
   const plan = {}; live.forEach((t, k) => { plan[t] = { reel: 0, carousel: 0, story: 0, poster: 0, tip: (dn + k) % tipEvery === 0 ? 1 : 0 }; });
-  if (age >= 21) total += live.filter(t => !plan[t].tip).length;   // BlueShell ramp (10/20/30) is the real daily cap; only the full-limit stage gets the extra slots   // a topic's skipped tip slot becomes a normal reel (same daily post count)
+  if (age >= 6) total += live.filter(t => !plan[t].tip).length;   // BlueShell ramp (10/20/30) is the real daily cap; only the full-limit stage gets the extra slots   // a topic's skipped tip slot becomes a normal reel (same daily post count)
   const tipsN = live.filter(t => plan[t].tip).length;   // 27 Nov night: with 21 topics this overshot Instagram's 100 posts / 24 h (a reel was skipped).
   const rsOn = (await env.STATE.get("reply_stories")) === "on" ? 1 : 0;   // the daily reply story (5 Dec) takes one reel slot
   total = Math.min(total, qt - 1 - NEWS_SLOTS - 1 - tipsN - rsOn);   // keep reels + tips + news + the daily shout-out post + 1 spare under Instagram's limit
