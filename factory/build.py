@@ -275,6 +275,7 @@ def main():
         else: return False
         return any(voice_for(n, k) != ("F" if n in FEMALE_V4 else "M") + str(1 + k % 2) for k, n in enumerate(nm))
     def needs(i):
+        if i.get("v", 1) < 14: return True   # v13/v14 (13 Dec, owner): every reel must be re-rendered with the spoken opening line (never just relabelled)
         if i.get("v", 1) < 3: return True
         sc = byid.get(i["id"])
         if not sc: return False
