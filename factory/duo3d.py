@@ -97,8 +97,10 @@ def build(s, out, seed=0):
                     "Malayalam script only, no English letters, no digits, no 'comment' line. "
                     'Reply JSON {"lines": [["A","..."],["V","..."], ...]} where A is the ASKER and V the ANSWERER.')
             ans, _, _ = ai_router.chat([{"role": "system", "content": sysm}, {"role": "user", "content": f"Hook: {s.get('hook','')}\nDialogue: {src}"}], json_mode=True, max_tokens=1400, temperature=0.4, timeout=90)
-            raw = (ans or {}).get("lines") or []
+            raw = ans if isinstance(ans, list) else (ans or {}).get("lines") or next((v for v in (ans or {}).values() if isinstance(v, list)), [])
             L = []
+            if raw and all(isinstance(it, str) and ":" not in it[:20] for it in raw):   # plain strings, no labels: they alternate A, V, A...
+                raw = [["A" if k % 2 == 0 else "V", it] for k, it in enumerate(raw)]
             for it in raw:   # free AIs return ["A","text"], {"speaker":"A","text":..} or "A: text" - accept all
                 if isinstance(it, dict): w, x = it.get("speaker") or it.get("who") or it.get("role") or "", it.get("text") or it.get("line") or ""
                 elif isinstance(it, (list, tuple)) and len(it) >= 2: w, x = it[0], it[1]
