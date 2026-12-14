@@ -22,7 +22,7 @@ _S = dict(
     park=("ഗായത്രി", "അനന്തു", "nature"), juiceshop=("റസിയ", "നൗഷാദ്", "street"), foodcourt=("മരിയ", "ഡെന്നിസ്", "busy"), akshaya=("സുധ", "രമേശ്", "busy"),
     photocopy=("അശ്വതി", "ഉണ്ണി", "street"), petrolpump=("സന്തോഷ്", "ഷിബു", "street"), courier=("ജയ", "അരവിന്ദ്", "street"), gulfoffice=("ഷഹാന", "ആസിഫ്", "indoor"),
     gulfroom=("നസീർ", "ഷംസു", "indoor"), mall=("സുമയ്യ", "ജാഫർ", "busy"),
-    houseboat=("ലക്ഷ്മി", "ബൈജു", "nature"), jetty=("ഫാത്തിമ", "അജ്മൽ", "nature"), canal=("പ്രിയ", "സുനിൽ", "nature"), sunset=("രശ്മി", "ലിജോ", "nature"))   # BlueShell scenes
+    houseboat=("ശ്രീജിത്ത്", "ബൈജു", "nature"), jetty=("റിയാസ്", "അജ്മൽ", "nature"), canal=("അനീഷ്", "സുനിൽ", "nature"), sunset=("മനു", "ലിജോ", "nature"))   # BlueShell scenes
 SCENES = {k: dict(dir="" if k == "teashop" else k, names=(a, b), amb=m) for k, (a, b, m) in _S.items()}
 # a script written for one of the 4 original settings can play in any of these compatible places
 GROUPS = {
@@ -81,27 +81,56 @@ def build(s, out, seed=0):
     t = 0.15; segs = []   # no silent intro: the first line is heard at once, the hook stays on screen above it
     wavs = []
     # 13 Dec (owner): reels felt like they started in the middle. A speaks the hook question first, so the viewer knows the topic at once.
-    # 13 Dec (owner, 2nd fix): a short hook alone still felt like joining mid-conversation. A free AI writes ONE complete opening
-    # line for A (addressed to V by name) that states the situation and asks the real question, so a stranger understands at once.
-    hk = re.sub(r"[^\w\s?.,!\u0D00-\u0D7F-]", "", " ".join(str(s.get("hook", "")).split("\n"))).strip()
-    if hk and not hk.endswith(("?", ".", "!")): hk += "?"
-    try:
-        import speak_ml, ai_router
-        first = " / ".join(f"{w}: {x}" for w, _, x in list(s["lines"])[:3])
-        ans, _, _ = ai_router.chat([{"role": "system", "content": f"You write the OPENING spoken line of a short Malayalam Instagram reel. {nm[0]} speaks first, to {nm[1]} (call them by name; never say your own name, {nm[0]}). In ONE or TWO short sentences, say the situation in plain words AND ask the real question, so a stranger who just started watching understands the topic at once. Malayalam script only, no English letters (write words like website/app/online in Malayalam script). No greetings, no prices. Reply as JSON {{\"line\": \"...\"}}."}, {"role": "user", "content": f"Hook: {hk}\nThe dialogue that follows: {first}"}], json_mode=True, max_tokens=250, temperature=0.4, timeout=40)
-        op = str((ans or {}).get("line", "")).strip()
-        own = str(nm[0]).strip()[:3]   # the speaker must not say their own name (seen 14 Dec: "...നിമ്മി, ഇത് എങ്ങനെ...")
-        if op and own and own in op.split(",")[-1] + " ".join(op.split()[1:]): op = ""
-        if op and not speak_ml.unknown_latin(op) and 8 <= len(op) <= 220: hk = op
-        elif speak_ml.unknown_latin(hk): hk = ""
-    except Exception as e:
-        print("opening line AI failed, using the hook:", e, flush=True)
+    # 14 Dec (owner): one person ASKS (has the situation, asks, reacts, decides), the other ANSWERS (explains) - never both.
+    # Old 4-line scripts (where A sometimes answered his own question) are rewritten by a free AI into that shape,
+    # using ONLY the facts already in the script. Modelled on Rejectionlist's best reel: situation -> question -> clear answer -> why it matters -> decision.
+    hk = ""; body = list(s["lines"])
+    if len(body) <= 4:
         try:
-            import speak_ml
-            if speak_ml.unknown_latin(hk): hk = ""
-        except Exception: pass
-    if not hk: print("no spoken opening for this reel", flush=True)
-    LINES = ([("A", "wide", hk)] if hk else []) + list(s["lines"])
+            import speak_ml, ai_router
+            src = " / ".join(f"{w}: {x}" for w, _, x in body)
+            sysm = (f"Rewrite a short Malayalam Instagram reel dialogue between {nm[0]} (the ASKER: has a real situation, asks, reacts, decides) and {nm[1]} (the ANSWERER: knows and explains). "
+                    "Shape (6 to 8 lines): 1) ASKER, calling the other by name, states his concrete situation in one line and asks the real question; 2) ANSWERER gives the clear answer; "
+                    "3) ASKER asks ONE short follow-up or reacts; 4-5) ANSWERER explains why it matters / what goes wrong if ignored, with one concrete detail; last line) ASKER says what he will do now. "
+                    "The ASKER never explains or gives facts; the ANSWERER never asks the main question. Each line one idea, under 90 characters, natural spoken Malayalam. "
+                    "Use ONLY facts already in the given dialogue and hook - add no new facts, numbers, times, prices, offers, guarantees, company names or staff. "
+                    "Malayalam script only, no English letters, no digits, no 'comment' line. "
+                    'Reply JSON {"lines": [["A","..."],["V","..."], ...]} where A is the ASKER and V the ANSWERER.')
+            ans, _, _ = ai_router.chat([{"role": "system", "content": sysm}, {"role": "user", "content": f"Hook: {s.get('hook','')}\nDialogue: {src}"}], json_mode=True, max_tokens=900, temperature=0.4, timeout=60)
+            L = [(str(w).strip().upper(), str(x).strip()) for w, x in ((ans or {}).get("lines") or []) if str(x).strip()]
+            bad = re.compile(r"[0-9A-Za-z]|വില|ഫീസ്|ചാർജ്|ഓഫർ|പാക്കേജ്|ഫ്രീ|ഉറപ്പ്|കമന്റ്")
+            ok = (6 <= len(L) <= 8 and L[0][0] == "A" and L[-1][0] == "A" and all(w in ("A", "V") for w, _ in L)
+                  and sum(w == "V" for w, _ in L) >= 2 and not any(bad.search(x) or len(x) > 120 for _, x in L))
+            if ok:
+                cams, out, seen = ["wide"], [], set()
+                for k, (w, x) in enumerate(L):
+                    cam = "wide" if k in (0, len(L) - 1) or k % 3 == 0 else w
+                    out.append((w, cam, x))
+                body = out; print("dialogue rewritten into asker/answerer shape:", len(body), "lines", flush=True)
+            else: print("dialogue rewrite rejected, keeping the original:", L[:2], flush=True)
+        except Exception as e: print("dialogue rewrite failed, keeping the original:", e, flush=True)
+    if len(body) <= 4:   # fall back to the v14 spoken opening question when the rewrite did not happen
+        # 13 Dec (owner, 2nd fix): a short hook alone still felt like joining mid-conversation. A free AI writes ONE complete opening
+        # line for A (addressed to V by name) that states the situation and asks the real question, so a stranger understands at once.
+        hk = re.sub(r"[^\w\s?.,!\u0D00-\u0D7F-]", "", " ".join(str(s.get("hook", "")).split("\n"))).strip()
+        if hk and not hk.endswith(("?", ".", "!")): hk += "?"
+        try:
+            import speak_ml, ai_router
+            first = " / ".join(f"{w}: {x}" for w, _, x in list(s["lines"])[:3])
+            ans, _, _ = ai_router.chat([{"role": "system", "content": f"You write the OPENING spoken line of a short Malayalam Instagram reel. {nm[0]} speaks first, to {nm[1]} (call them by name; never say your own name, {nm[0]}). In ONE or TWO short sentences, say the situation in plain words AND ask the real question, so a stranger who just started watching understands the topic at once. Malayalam script only, no English letters (write words like website/app/online in Malayalam script). No greetings, no prices. Reply as JSON {{\"line\": \"...\"}}."}, {"role": "user", "content": f"Hook: {hk}\nThe dialogue that follows: {first}"}], json_mode=True, max_tokens=250, temperature=0.4, timeout=40)
+            op = str((ans or {}).get("line", "")).strip()
+            own = str(nm[0]).strip()[:3]   # the speaker must not say their own name (seen 14 Dec: "...നിമ്മി, ഇത് എങ്ങനെ...")
+            if op and own and own in op.split(",")[-1] + " ".join(op.split()[1:]): op = ""
+            if op and not speak_ml.unknown_latin(op) and 8 <= len(op) <= 220: hk = op
+            elif speak_ml.unknown_latin(hk): hk = ""
+        except Exception as e:
+            print("opening line AI failed, using the hook:", e, flush=True)
+            try:
+                import speak_ml
+                if speak_ml.unknown_latin(hk): hk = ""
+            except Exception: pass
+        if not hk: print("no spoken opening for this reel", flush=True)
+    LINES = ([("A", "wide", hk)] if hk else []) + body
     for i, (who, cam, txt) in enumerate(LINES):
         w = say(txt, VOICE[who]); vd = wav_len(w); wavs.append((t, w))
         segs.append(dict(kind="line", who=who, cam=cam, txt=txt, t0=t, t1=t + vd + 0.12, vd=vd)); t += vd + 0.12

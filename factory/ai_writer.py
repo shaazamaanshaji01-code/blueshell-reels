@@ -45,13 +45,15 @@ HARD RULES (a script that breaks any of them is thrown away):
 - Never promise or guarantee: no "ഉറപ്പ്", "ഉറപ്പാക്കാം", "guaranteed", "sure success", "ലാഭം ഉറപ്പ്".
 - Inside the Malayalam dialogue, hook and end, use NO English words at all except the allowed capital abbreviations; write every other English word in Malayalam letters (യൂണിക്ക് ഐഡി, ഫോം, പോർട്ടൽ). and avoid words containing "രൂപ" (write "തുടങ്ങി" for "formed"). No rupee amounts at all.
 - SHORT: hook at most 7 words, max 3 short lines (use \\n between lines), naming the viewer's pain or a common myth, with a number if it comes from FACTS.
-  Exactly 4 dialogue lines, each under 90 characters. Line 1: person A states the problem. Line 2: person B asks or reacts. Line 3: A or B gives the key fact or fix. Line 4: a short memorable takeaway.
-  Do NOT put any names or greetings in the lines (names are added automatically).
+  6 to 8 dialogue lines as [speaker, text], each under 90 characters. A is the ASKER (has a real, concrete situation; asks, reacts, decides), V is the ANSWERER (knows and explains).
+  Shape (from our best-performing reel): 1) A states his concrete situation in one line and asks the real question; 2) V gives the clear answer; 3) A asks ONE short follow-up or reacts;
+  4-5) V explains why it matters / what goes wrong if ignored, with one concrete detail from FACTS; last line) A says what he will do now. A NEVER explains or gives facts; V never asks the main question.
+  Do NOT put any names or greetings in the lines (names are added automatically). No "comment" line (the call to action is added automatically).
 - "end": a 2-line quotable takeaway (max 6 words, use \\n). Never repeat a hook or situation from the AVOID list.
 - WATCH TIME (6 Dec growth sprint; people now leave after ~6 seconds): the hook opens a loop that only line 3 or 4 closes: a surprising fact from FACTS, a costly mistake, or a "most people get this wrong" claim. Never give the answer in the hook. No greetings, no setup: line 1 is already the problem. Line 4 lands the payoff.
 - Captions: cap_ml (Malayalam), cap_en (English), cap_mg (Manglish: Malayalam in English letters). Each 2-3 specific sentences, the last one a short question to the viewer. No hashtags, no emojis, no prices.
 - theme: "crm" (a real-life situation), "faq" (a common question or myth) or "new" (something people don't know yet). For a tip script use theme "tip" and a hook that starts with a number list like "3 കാര്യം:".
-Return JSON only: {"scripts": [{"segment": <one of SEGMENTS>, "scene": <one of SCENES>, "theme": "...", "hook": "...", "lines": ["...","...","...","..."], "end": "...", "cta": 0 or 1, "cap_ml": "...", "cap_en": "...", "cap_mg": "..."}]}"""
+Return JSON only: {"scripts": [{"segment": <one of SEGMENTS>, "scene": <one of SCENES>, "theme": "...", "hook": "...", "lines": [["A","..."],["V","..."],["A","..."],["V","..."],["V","..."],["A","..."]], "end": "...", "cta": 0 or 1, "cap_ml": "...", "cap_en": "...", "cap_mg": "..."}]}"""
 try:   # 11 Dec: style notes from the monthly AI council (data/decisions/latest.json), learned from 30 days of real numbers
     _notes = json.load(open(os.path.join(os.path.dirname(__file__), "..", "data", "decisions", "latest.json"))).get("style_notes") or []
     if _notes: RULES += "\nLearned from last month's numbers (follow these):\n- " + "\n- ".join(_notes)
@@ -168,10 +170,13 @@ def render(t, sc, i):
     sid = f"{p}{'t' if theme == 'tip' else 'd'}{i:03d}"
     scene = sc["scene"] if sc["scene"] in SC else random.choice(list(SC))
     segs = topics.SEGMENTS.get(t, ["general"]); seg = sc["segment"] if sc["segment"] in segs else segs[0]
-    l = [str(x).strip() for x in sc["lines"]][:4]
-    if len(l) < 4: raise ValueError("need 4 lines")
-    a, v = SC[scene]
-    lines = [("A", "wide", a + ", " + l[0]), ("V", "V", v + ", " + l[1]), ("A", "A", l[2]), ("V", "wide", l[3])]
+    L = [(str(x[0]).strip().upper(), str(x[1]).strip()) for x in sc["lines"] if isinstance(x, (list, tuple)) and len(x) == 2]
+    if not (6 <= len(L) <= 8) or L[0][0] != "A" or L[-1][0] != "A" or any(wh not in ("A", "V") for wh, _ in L) or sum(wh == "V" for wh, _ in L) < 2:
+        raise ValueError("need 6-8 lines: A asks first and decides last, V answers")
+    a, v = SC[scene]; lines = []; said = set()
+    for k, (wh, x) in enumerate(L):
+        if wh not in said: x = (a if wh == "A" else v) + ", " + x; said.add(wh)
+        lines.append((wh, "wide" if k in (0, len(L) - 1) or k % 3 == 0 else wh, x))
     cta = f"topics.CTAS[{t!r}][{1 if sc.get('cta') == 1 and len(topics.CTAS.get(t, [])) > 1 else 0}]"
     return sid, (f"duo({sid!r}, {seg!r}, {random.choice('AB')!r}, {scene!r}, {sc['hook'].strip()!r}, {lines!r},\n {sc['end'].strip()!r}, {cta}, theme={theme!r},\n"
                  f" cap_ml={sc['cap_ml'].strip()!r},\n cap_en={sc['cap_en'].strip()!r},\n cap_mg={sc['cap_mg'].strip()!r})\n\n")
