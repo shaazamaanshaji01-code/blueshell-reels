@@ -88,8 +88,10 @@ def build(s, out, seed=0):
     try:
         import speak_ml, ai_router
         first = " / ".join(f"{w}: {x}" for w, _, x in list(s["lines"])[:3])
-        ans, _, _ = ai_router.chat([{"role": "system", "content": f"You write the OPENING spoken line of a short Malayalam Instagram reel. {nm[0]} speaks first, to {nm[1]} (call them by name). In ONE or TWO short sentences, say the situation in plain words AND ask the real question, so a stranger who just started watching understands the topic at once. Malayalam script only, no English letters (write words like website/app/online in Malayalam script). No greetings, no prices. Reply as JSON {{\"line\": \"...\"}}."}, {"role": "user", "content": f"Hook: {hk}\nThe dialogue that follows: {first}"}], json_mode=True, max_tokens=250, temperature=0.4, timeout=40)
+        ans, _, _ = ai_router.chat([{"role": "system", "content": f"You write the OPENING spoken line of a short Malayalam Instagram reel. {nm[0]} speaks first, to {nm[1]} (call them by name; never say your own name, {nm[0]}). In ONE or TWO short sentences, say the situation in plain words AND ask the real question, so a stranger who just started watching understands the topic at once. Malayalam script only, no English letters (write words like website/app/online in Malayalam script). No greetings, no prices. Reply as JSON {{\"line\": \"...\"}}."}, {"role": "user", "content": f"Hook: {hk}\nThe dialogue that follows: {first}"}], json_mode=True, max_tokens=250, temperature=0.4, timeout=40)
         op = str((ans or {}).get("line", "")).strip()
+        own = str(nm[0]).strip()[:3]   # the speaker must not say their own name (seen 14 Dec: "...നിമ്മി, ഇത് എങ്ങനെ...")
+        if op and own and own in op.split(",")[-1] + " ".join(op.split()[1:]): op = ""
         if op and not speak_ml.unknown_latin(op) and 8 <= len(op) <= 220: hk = op
         elif speak_ml.unknown_latin(hk): hk = ""
     except Exception as e:
