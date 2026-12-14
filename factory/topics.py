@@ -58,7 +58,7 @@ SEGMENTS = {
     "season": ["monsoon_lover", "winter_visitor", "festival_seeker", "summer_holiday", "long_weekend"],
     "food": ["veg_family", "seafood_lover", "kids_food", "special_diet", "first_kerala_meal"],
     "route": ["first_timer_route", "lake_vs_canal", "village_life", "photo_route", "short_time"],
-    "check": ["online_booker", "first_booking", "burned_before", "big_group_booking", "far_away_booker"],
+    "check": ["online_booker", "first_booking", "burned_before", "big_group_booking", "far_away_booker", "avoid_surprises", "night_halt_first_timer"],
     "shikara": ["two_hours_only", "day_trip", "budget_visitor", "sunset_seeker", "elders_short"],
     "school": ["school_teacher", "college_rep", "pta_planner", "tuition_centre", "ncc_nss"],
     "shoot": ["prewedding", "content_creator", "family_photos", "brand_shoot", "save_the_date"],
@@ -97,7 +97,21 @@ FACTS_ROUTE = """Routes are NOT fixed: they depend on the boat, the trip length,
 the day. Ask: which areas will this trip cover, main lake (Vembanad) or narrow canals, where it stops for the night, and whether
 the route changes in monsoon or on boat race days. Vembanad is the large lake at Alappuzha (Kerala Tourism). Never say "the boat
 goes to X". """ + _VARIES
-FACTS_CHECK = """Before you pay, ask (owner-approved list, 11 Dec): 1) a recent video of the actual boat and its name, not just
+FACTS_CHECK = """Avoid-surprises series (owner request 14 Dec; from common visitor complaints in public reviews): many visitors are upset only because
+nobody told them in advance. Explain what is commonly true and tell people to ASK their operator before booking:
+- Overnight boats usually stop cruising in the late afternoon/evening and stay parked (anchored) till the next morning, because local
+  fishermen cast nets on the water at night (government rule; reported in travel guides). So the "cruise" part is mostly the daytime hours.
+  Ask: what time does cruising start and stop, and where will the boat park for the night?
+- On many boats the bedroom AC runs only at night (for example from late evening to early morning) because it runs on a generator; the
+  living area is open and can feel hot in the afternoon in summer. Ask the exact AC hours and get it in writing.
+- After the boat parks there is usually little to do on board; plan the evening: ask what can be arranged (village walk, small-boat ride,
+  music, games) and bring your own entertainment.
+- Extras: ask in writing what is included and what costs extra (activities, extra items), so nothing comes as a surprise on board. Never
+  mention any amount.
+- Shared vs private boat: confirm in writing whether the whole boat is only for your group.
+- Ask for a recent video of the exact boat, its cleanliness, and the bathroom.
+Tone: helpful, never blame operators, never mention staff/crew behaviour, never name any company.
+Before you pay, ask (owner-approved list, 11 Dec): 1) a recent video of the actual boat and its name, not just
 photos; 2) what's included in writing on WhatsApp (meals, AC hours, cruising hours, check-in and check-out); 3) bedrooms, maximum
 guests and the extra-person rule; 4) the advance amount, how and to whom to pay, and a receipt; 5) the cancellation and refund rule,
 including weather; 6) the exact boarding point and a contact person on the day; 7) life jackets for everyone including kids' sizes.
