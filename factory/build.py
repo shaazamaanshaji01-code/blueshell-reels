@@ -12,7 +12,7 @@ import topics
 LIB = f"{ROOT}/library"; os.makedirs(f"{LIB}/media", exist_ok=True)
 MAN = f"{LIB}/manifest.json"
 POSTER_V = 2   # bump when the poster look changes: unposted posters get re-rendered
-VERSION = 16   # v15 (14 Dec): asker/answerer dialogue (one asks, one answers; 6-8 lines), male names in houseboat/jetty/canal/sunset. v14: spoken opening line
+VERSION = 17   # v15 (14 Dec): asker/answerer dialogue (one asks, one answers; 6-8 lines), male names in houseboat/jetty/canal/sunset. v14: spoken opening line
 # One-off re-renders of single unposted reels whose script text changed after they were built (no VERSION bump):
 # id -> cutoff time; a reel built before the cutoff is rebuilt once, first in the run, then its new build time is past it.
 REDO = {"ut013": 1796342564, "wbd111": 1796342564, "gt010": 1796342564,   # 4 Dec: DPIIT / LLP, KYC, GST / GSTIN explained (GLOSSARY rule)
@@ -275,7 +275,7 @@ def main():
         else: return False
         return any(voice_for(n, k) != ("F" if n in FEMALE_V4 else "M") + str(1 + k % 2) for k, n in enumerate(nm))
     def needs(i):
-        if i.get("v", 1) < 16: return True   # v13/v14 (13 Dec, owner): every reel must be re-rendered with the spoken opening line (never just relabelled)
+        if i.get("v", 1) < 17: return True   # v13/v14 (13 Dec, owner): every reel must be re-rendered with the spoken opening line (never just relabelled)
         if i.get("v", 1) < 3: return True
         sc = byid.get(i["id"])
         if not sc: return False
