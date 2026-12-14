@@ -16,7 +16,7 @@ _S = dict(
     metro=("അഞ്ജലി", "കിരൺ", "busy"), rubber=("ജോയി", "തോമസ്", "nature"), fishmarket=("സുമ", "ആന്റണി", "busy"), textile=("രമ്യ", "പ്രകാശ്", "indoor"),
     weddinghall=("കാവ്യ", "ശരത്", "busy"), classroom=("നിമ്മി", "ആദർശ്", "indoor"), library=("ഗ്രീഷ്മ", "അനൂപ്", "indoor"), gym=("റിയ", "ജസ്റ്റിൻ", "indoor"),
     salon=("സോണിയ", "വിനീത്", "indoor"), mobileshop=("ഹന്ന", "ഫഹദ്", "street"), bakery=("ജിഷ", "സാബു", "street"), hotellobby=("നീതു", "ജെയ്സൺ", "indoor"),
-    rooftop=("ആര്യ", "ശ്യാം", "night"), balcony=("അമ്മു", "വിവേക്", "nature"), kitchen=("ബിന്ദു", "രാജേഷ്", "indoor"), veranda=("ശാന്ത", "ബാലൻ", "nature"),
+    rooftop=("ആര്യ", "ശ്യാം", "night"), balcony=("അമ്മു", "വിവേക്", "nature"), kitchen=("ബിന്ദു", "രാജേഷ്", "indoor"), veranda=("ശശി", "ബാലൻ", "nature"),
     railway=("ഷീബ", "ദിനേശ്", "busy"), hostel=("അലീന", "സഞ്ജു", "indoor"), garage=("ഐശ്വര്യ", "ജിതിൻ", "indoor"), pharmacy=("സിനി", "പ്രവീൺ", "street"),
     tailor=("ഉഷ", "മോഹനൻ", "indoor"), homestay=("ടീന", "ജോമോൻ", "nature"), munnar=("സെലിൻ", "ബേസിൽ", "nature"), handloom=("ലീല", "കുമാർ", "indoor"),
     park=("ഗായത്രി", "അനന്തു", "nature"), juiceshop=("റസിയ", "നൗഷാദ്", "street"), foodcourt=("മരിയ", "ഡെന്നിസ്", "busy"), akshaya=("സുധ", "രമേശ്", "busy"),
