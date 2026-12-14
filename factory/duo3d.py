@@ -69,6 +69,12 @@ def assets(scene="teashop", look=0):
         _CACHE[(scene, look)] = (img, mov, fg, spr)
     return _CACHE[(scene, look)]
 
+def _facts(t):
+    try:
+        import topics
+        return str(getattr(topics, "FACTS_" + str(t or "").upper(), ""))[:2500]
+    except Exception: return ""
+
 def build(s, out, seed=0):
     from voice import voice_for
     scene = s.get("scene", "teashop"); IMG, MOV, FG, SPR = assets(scene, s.get("look", 0))
@@ -93,24 +99,26 @@ def build(s, out, seed=0):
                     "Shape (6 to 8 lines): 1) ASKER, calling the other by name, states his concrete situation in one line and asks the real question; 2) ANSWERER gives the clear answer; "
                     "3) ASKER asks ONE short follow-up or reacts; 4-5) ANSWERER explains why it matters / what goes wrong if ignored, with one concrete detail; last line) ASKER says what he will do now. "
                     "The ASKER never explains or gives facts; the ANSWERER never asks the main question. Each line one idea, under 90 characters, natural spoken Malayalam. "
-                    "Use ONLY facts already in the given dialogue and hook - add no new facts, numbers, times, prices, offers, guarantees, company names or staff. "
+                    "Use ONLY facts from the given dialogue, hook and FACTS list - prefer one concrete detail from FACTS in the answer; add nothing else: no prices, offers, guarantees, company names or staff. "
                     "Malayalam script only, no English letters, no digits, no 'comment' line. "
                     'Reply JSON {"lines": [["A","..."],["V","..."], ...]} where A is the ASKER and V the ANSWERER.')
-            ans, _, _ = ai_router.chat([{"role": "system", "content": sysm}, {"role": "user", "content": f"Hook: {s.get('hook','')}\nDialogue: {src}"}], json_mode=True, max_tokens=1400, temperature=0.4, timeout=90)
+            ans, _, _ = ai_router.chat([{"role": "system", "content": sysm}, {"role": "user", "content": f"Hook: {s.get('hook','')}\nDialogue: {src}\nFACTS: {_facts(s.get('topic'))}"}], json_mode=True, max_tokens=1400, temperature=0.4, timeout=90)
             raw = ans if isinstance(ans, list) else (ans or {}).get("lines") or next((v for v in (ans or {}).values() if isinstance(v, list)), [])
             L = []
             if raw and all(isinstance(it, str) and ":" not in it[:20] for it in raw):   # plain strings, no labels: they alternate A, V, A...
                 raw = [["A" if k % 2 == 0 else "V", it] for k, it in enumerate(raw)]
             for it in raw:   # free AIs return ["A","text"], {"speaker":"A","text":..} or "A: text" - accept all
                 if isinstance(it, dict): w, x = it.get("speaker") or it.get("who") or it.get("role") or "", it.get("text") or it.get("line") or ""
-                elif isinstance(it, (list, tuple)) and len(it) >= 2: w, x = it[0], it[1]
+                elif isinstance(it, (list, tuple)) and len(it) >= 2:
+                    w, x = it[0], it[1]
+                    if len(str(w)) > len(str(x)): w, x = x, w   # some AIs give [text, speaker]
                 elif isinstance(it, str) and ":" in it: w, x = it.split(":", 1)
                 else: continue
                 w = "A" if str(w).strip().upper().startswith("A") or str(w).strip() == nm[0] else "V"
                 x = re.sub(r"[A-Za-z0-9]+", "", str(x)).strip(" ,.-")   # stray English/digits dropped, not the whole script
                 if len(x) >= 4: L.append((w, x))
             if L and L[0][0] != "A": L = [("A" if w == "V" else "V", x) for w, x in L]   # AI swapped the labels
-            bad = re.compile(r"വില|ഫീസ്|ചാർജ്|ഓഫർ|പാക്കേജ്|ഫ്രീ|കമന്റ്")
+            bad = re.compile(r"(?<![\u0D00-\u0D7F])(വില|വിലയ്ക്ക്|ഫീസ്|ചാർജ്|ഓഫർ|പാക്കേജ്|ഫ്രീ|കമന്റ്)(?![\u0D00-\u0D7F])")
             why = ("lines %d" % len(L) if not 5 <= len(L) <= 9 else "V answers <2" if sum(w == "V" for w, _ in L) < 2
                    else "banned word" if any(bad.search(x) for _, x in L) else "line too long" if any(len(x) > 140 for _, x in L) else "")
             ok = not why
