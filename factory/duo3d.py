@@ -96,18 +96,29 @@ def build(s, out, seed=0):
                     "Use ONLY facts already in the given dialogue and hook - add no new facts, numbers, times, prices, offers, guarantees, company names or staff. "
                     "Malayalam script only, no English letters, no digits, no 'comment' line. "
                     'Reply JSON {"lines": [["A","..."],["V","..."], ...]} where A is the ASKER and V the ANSWERER.')
-            ans, _, _ = ai_router.chat([{"role": "system", "content": sysm}, {"role": "user", "content": f"Hook: {s.get('hook','')}\nDialogue: {src}"}], json_mode=True, max_tokens=900, temperature=0.4, timeout=60)
-            L = [(str(w).strip().upper(), str(x).strip()) for w, x in ((ans or {}).get("lines") or []) if str(x).strip()]
-            bad = re.compile(r"[0-9A-Za-z]|വില|ഫീസ്|ചാർജ്|ഓഫർ|പാക്കേജ്|ഫ്രീ|ഉറപ്പ്|കമന്റ്")
-            ok = (6 <= len(L) <= 8 and L[0][0] == "A" and L[-1][0] == "A" and all(w in ("A", "V") for w, _ in L)
-                  and sum(w == "V" for w, _ in L) >= 2 and not any(bad.search(x) or len(x) > 120 for _, x in L))
+            ans, _, _ = ai_router.chat([{"role": "system", "content": sysm}, {"role": "user", "content": f"Hook: {s.get('hook','')}\nDialogue: {src}"}], json_mode=True, max_tokens=1400, temperature=0.4, timeout=90)
+            raw = (ans or {}).get("lines") or []
+            L = []
+            for it in raw:   # free AIs return ["A","text"], {"speaker":"A","text":..} or "A: text" - accept all
+                if isinstance(it, dict): w, x = it.get("speaker") or it.get("who") or it.get("role") or "", it.get("text") or it.get("line") or ""
+                elif isinstance(it, (list, tuple)) and len(it) >= 2: w, x = it[0], it[1]
+                elif isinstance(it, str) and ":" in it: w, x = it.split(":", 1)
+                else: continue
+                w = "A" if str(w).strip().upper().startswith("A") or str(w).strip() == nm[0] else "V"
+                x = re.sub(r"[A-Za-z0-9]+", "", str(x)).strip(" ,.-")   # stray English/digits dropped, not the whole script
+                if len(x) >= 4: L.append((w, x))
+            if L and L[0][0] != "A": L = [("A" if w == "V" else "V", x) for w, x in L]   # AI swapped the labels
+            bad = re.compile(r"വില|ഫീസ്|ചാർജ്|ഓഫർ|പാക്കേജ്|ഫ്രീ|കമന്റ്")
+            why = ("lines %d" % len(L) if not 5 <= len(L) <= 9 else "V answers <2" if sum(w == "V" for w, _ in L) < 2
+                   else "banned word" if any(bad.search(x) for _, x in L) else "line too long" if any(len(x) > 140 for _, x in L) else "")
+            ok = not why
             if ok:
                 cams, out, seen = ["wide"], [], set()
                 for k, (w, x) in enumerate(L):
                     cam = "wide" if k in (0, len(L) - 1) or k % 3 == 0 else w
                     out.append((w, cam, x))
                 body = out; print("dialogue rewritten into asker/answerer shape:", len(body), "lines", flush=True)
-            else: print("dialogue rewrite rejected, keeping the original:", L[:2], flush=True)
+            else: print("dialogue rewrite rejected (%s), keeping the original:" % why, str(raw)[:200], flush=True)
         except Exception as e: print("dialogue rewrite failed, keeping the original:", e, flush=True)
     if len(body) <= 4:   # fall back to the v14 spoken opening question when the rewrite did not happen
         # 13 Dec (owner, 2nd fix): a short hook alone still felt like joining mid-conversation. A free AI writes ONE complete opening
