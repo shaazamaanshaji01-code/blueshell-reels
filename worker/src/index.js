@@ -1885,7 +1885,8 @@ export default {
       if (retry && Date.now() >= retry.at) {
         await env.STATE.delete("retry");
         try { await postKind(env, retry.what, retry.topic || "co"); await log(env, `retry of ${retry.what} succeeded`); }
-        catch (e) { throw new Error(`${retry.what} retry also failed: ${e.message}`); }
+        catch (e) { if (retry.what === "reel") await env.STATE.put("owed", String(Math.min(20, +(await env.STATE.get("owed") || 0) + 1)));   // 14 Dec: a slot lost to an Instagram outage is owed and caught up later
+          throw new Error(`${retry.what} retry also failed (owed, will catch up): ${e.message}`); }
       }
       if ([10, 12, 14, 16, 18, 20].includes(h) && mi === 13 && !(await env.STATE.get(`fud:${day}:${h}`))) { await env.STATE.put(`fud:${day}:${h}`, "1", { expirationTtl: 172800 }); try { await followupDigest(env); } catch (eF) { await log(env, `ERROR follow-up list: ${String(eF.message).slice(0, 90)}`); } }
       if (h === 21 && mi === 47) { try { await followerReport(env); } catch (e) { await log(env, `follower report: ${String(e.message).slice(0, 80)}`); } }
