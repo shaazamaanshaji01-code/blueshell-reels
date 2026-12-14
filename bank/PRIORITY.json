@@ -2,8 +2,8 @@
  "month": "last 30 days",
  "pace": 11,
  "behind": [
-  "family",
   "honey",
+  "family",
   "group",
   "food",
   "check"
@@ -16,8 +16,8 @@
   "check": 0
  },
  "focus_today": [
-  "family",
   "honey",
+  "family",
   "group"
  ]
 }
