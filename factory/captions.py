@@ -74,6 +74,8 @@ SEGMENT = {
     'first_booking': dict(ml='ഇങ്ങനെ ഒരു ട്രിപ്പ് പ്ലാൻ ചെയ്യുന്നവർക്ക്.', en='For first-time bookers.', mg='Ingane oru trip plan cheyyunnavarkku.'),
     'burned_before': dict(ml='ഇങ്ങനെ ഒരു ട്രിപ്പ് പ്ലാൻ ചെയ്യുന്നവർക്ക്.', en='For people who had a bad booking before.', mg='Ingane oru trip plan cheyyunnavarkku.'),
     'big_group_booking': dict(ml='ഇങ്ങനെ ഒരു ട്രിപ്പ് പ്ലാൻ ചെയ്യുന്നവർക്ക്.', en='For organisers of big groups.', mg='Ingane oru trip plan cheyyunnavarkku.'),
+    'avoid_surprises': dict(ml='ബുക്ക് ചെയ്യും മുൻപ് ഇത് അറിഞ്ഞിരിക്കൂ.', en='Know this before you book.', mg='Book cheyyum munpu ithu arinjirikkoo.'),
+    'night_halt_first_timer': dict(ml='ആദ്യമായി ഹൗസ്ബോട്ടിൽ രാത്രി തങ്ങുന്നവർക്ക്.', en='For first-time overnight stays.', mg='Aadyamaayi houseboatil raathri thangunnavarkku.'),
     'far_away_booker': dict(ml='ഇങ്ങനെ ഒരു ട്രിപ്പ് പ്ലാൻ ചെയ്യുന്നവർക്ക്.', en='For people booking from far away.', mg='Ingane oru trip plan cheyyunnavarkku.'),
     'two_hours_only': dict(ml='ഇങ്ങനെ ഒരു ട്രിപ്പ് പ്ലാൻ ചെയ്യുന്നവർക്ക്.', en='For people with two hours.', mg='Ingane oru trip plan cheyyunnavarkku.'),
     'day_trip': dict(ml='ഇങ്ങനെ ഒരു ട്രിപ്പ് പ്ലാൻ ചെയ്യുന്നവർക്ക്.', en='For day-trip visitors.', mg='Ingane oru trip plan cheyyunnavarkku.'),
