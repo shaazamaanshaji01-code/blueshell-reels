@@ -314,6 +314,8 @@ def main():
     SPECIAL = ("tip", "news", "opportunity", "correction", "thanks")   # tips + news (owner, 19 Nov night): reserved slots, built first
     today = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 19800))
     stock = {t: sum(1 for i in man["items"] if not i.get("posted") and topic_of(i) == t and i.get("theme") not in SPECIAL) for t in topics.DIRS}
+    if man.get("failed_reset") != "15dec":   # 15 Dec: a bug made every rewritten reel fail; give those scripts a fresh chance once
+        man["failed"] = {}; man["failed_reset"] = "15dec"
     built_ids = {i["id"] for i in man["items"]}; fails = man.get("failed", {})
     fresh = lambda s: s["id"] not in built_ids and fails.get(s["id"], 0) < 2 and (not s.get("expires") or s["expires"] >= today)
     urgent = [s for s in bank if s.get("theme") in ("correction", "thanks", "news", "opportunity") and fresh(s)]   # same-day news: first in every run
