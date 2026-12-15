@@ -76,7 +76,7 @@ async function reelMaxPlan(env, day) {
   // BlueShell (owner, 11 Dec): reels only, ramp from go-live (KV start_day, set on the first posting day) to Instagram's real limit.
   let sd = await env.STATE.get("start_day"); if (!sd) { sd = day; await env.STATE.put("start_day", sd); }
   const age = Math.floor((Date.parse(day) - Date.parse(sd)) / 86400e3);
-  let total = age < 3 ? 25 : age < 6 ? 50 : 100;   // 13 Dec (owner): faster ramp 25 -> 50 -> the limit (was 10/20/30 weekly)   // 100 = "as many as the limit allows" (cut to the quota below)
+  let total = 95;   // 15 Dec (owner): no ramp, at least 95 a day from day one like Rejectionlist (still cut to Instagram's live quota below)   // 100 = "as many as the limit allows" (cut to the quota below)
   // 29 Nov night: size the day from Instagram's REAL limit (content_publishing_limit quota_total: 50 since 28 Nov, was 100).
   // reel_cap 21 was set only because of the 50 limit, so it is ignored automatically on days Instagram allows 100 again.
   let qt = 100; try { const r0 = await graph(env, `${env.IG_USER_ID}/content_publishing_limit`, { fields: "config" }, "GET"); qt = +(r0.data?.[0]?.config?.quota_total || 100); } catch (e) {}
