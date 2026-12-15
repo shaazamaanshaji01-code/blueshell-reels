@@ -126,7 +126,12 @@ def before_respell(text):
     text = re.sub(r"(?<![A-Za-z\d])3D(?![A-Za-z])", "ത്രീ ഡി", text)
     text = re.sub(r"(?<=[A-Za-z])-(?=\d)", " ", text)                                                 # INC-20A -> INC 20A
     text = re.sub(r"(\d)([A-Z])(?![A-Za-z])-?(" + ML + ")?", lambda m: m.group(1) + " " + LETTER[m.group(2)] + (m.group(3) or ""), text)   # 20A-യും -> 20 എയും
-    text = re.sub(r"(?<![\d,])1\s+(ലക്ഷം|കോടി)", r"ഒരു \1", text)                                    # 1 ലക്ഷം -> ഒരു ലക്ഷം
+    text = re.sub(r"(?<![\d,])1\s+(ലക്ഷം|കോടി)", r"ഒരു \1", text)
+    # 15 Dec: decimals were read digit by digit (1.5 കോടി -> "ഒന്ന് അഞ്ച് കോടി"). Halves say -അര, other decimals "point".
+    text = re.sub(r"(?<![\d.])(\d+)\.5(?!\d)", lambda m: ("ഒന്നര" if int(m.group(1)) == 1 else (lambda w: w[:-1] + "ര" if w.endswith("്") else w + "ര")(words(int(m.group(1))))), text)
+    text = re.sub(r"(?<![\d.])(\d+)\.(\d)(?!\d)", lambda m: words(int(m.group(1))) + " പോയിന്റ് " + words(int(m.group(2))), text)
+    # list numbering at the start of a line ("1. ...") is not said as a number
+    text = re.sub(r"^\s*\d\.\s+", "", text)                                    # 1 ലക്ഷം -> ഒരു ലക്ഷം
     return latin(text)
 
 EN_NUM = {1: "വൺ", 2: "ടു", 3: "ത്രീ", 4: "ഫോർ", 5: "ഫൈവ്", 6: "സിക്സ്", 7: "സെവൻ", 8: "എയ്റ്റ്", 9: "നൈൻ", 10: "ടെൻ",

@@ -12,7 +12,7 @@ import topics
 LIB = f"{ROOT}/library"; os.makedirs(f"{LIB}/media", exist_ok=True)
 MAN = f"{LIB}/manifest.json"
 POSTER_V = 2   # bump when the poster look changes: unposted posters get re-rendered
-VERSION = 18   # v15 (14 Dec): asker/answerer dialogue (one asks, one answers; 6-8 lines), male names in houseboat/jetty/canal/sunset. v14: spoken opening line
+VERSION = 19   # v15 (14 Dec): asker/answerer dialogue (one asks, one answers; 6-8 lines), male names in houseboat/jetty/canal/sunset. v14: spoken opening line
 # One-off re-renders of single unposted reels whose script text changed after they were built (no VERSION bump):
 # id -> cutoff time; a reel built before the cutoff is rebuilt once, first in the run, then its new build time is past it.
 REDO = {"ut013": 1796342564, "wbd111": 1796342564, "gt010": 1796342564,   # 4 Dec: DPIIT / LLP, KYC, GST / GSTIN explained (GLOSSARY rule)
@@ -279,6 +279,7 @@ def main():
         if i.get("v", 1) < 3: return True
         sc = byid.get(i["id"])
         if not sc: return False
+        if i.get("v", 1) < 19 and any(re.search(r"\d\.\d|^\s*\d\.\s", t) for t in spoken_texts(sc)): return True   # v19 (15 Dec, owner): decimals said properly (1.5 = ഒന്നര); only these reels are remade
         if i.get("v", 1) < 18 and sc.get("scene") in ("houseboat", "jetty", "canal", "sunset", "veranda"): return True   # v18 (15 Dec): old female name spoken for the man in these scenes
         if i.get("v", 1) < 4 and HAS_ACR(json.dumps([sc.get("lines"), sc.get("items"), sc.get("end")], ensure_ascii=False)): return True
         if i.get("v", 1) < 6 and any(re.search(r"\d|[A-Za-z]*[a-z][A-Za-z]*|\b3D\b", t) for t in spoken_texts(sc)): return True   # v6: numbers and English words spoken properly
