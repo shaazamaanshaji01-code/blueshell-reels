@@ -275,7 +275,7 @@ def main():
         else: return False
         return any(voice_for(n, k) != ("F" if n in FEMALE_V4 else "M") + str(1 + k % 2) for k, n in enumerate(nm))
     def needs(i):
-        if i.get("v", 1) < 17: return True   # v13/v14 (13 Dec, owner): every reel must be re-rendered with the spoken opening line (never just relabelled)
+        if i.get("v", 1) < 18: return True   # v18 (15 Dec, owner): only fully updated reels are posted. v13/v14 (13 Dec, owner): every reel must be re-rendered with the spoken opening line (never just relabelled)
         if i.get("v", 1) < 3: return True
         sc = byid.get(i["id"])
         if not sc: return False
@@ -347,6 +347,7 @@ def main():
         out = f"{LIB}/media/{s['id']}.mp4"
         try: info = build(s, out, seed=abs(hash(s["id"])) % 10000)
         except Exception as e:   # one bad script must not lose the whole night's work
+            if type(e).__name__ == "Deferred": print("deferred", s["id"], e, flush=True); continue   # not a failure: tried again next run
             fails = man.setdefault("failed", {}); fails[s["id"]] = fails.get(s["id"], 0) + 1
             print("FAILED", s["id"], repr(e), flush=True); run_fail.append(f"{s['id']}: {e!r}"); json.dump(man, open(MAN, "w"), ensure_ascii=False, indent=1); continue
         cover.make(s, info["cover_frame"], f"{LIB}/media/{s['id']}.jpg")

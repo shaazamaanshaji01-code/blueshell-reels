@@ -69,6 +69,12 @@ def assets(scene="teashop", look=0):
         _CACHE[(scene, look)] = (img, mov, fg, spr)
     return _CACHE[(scene, look)]
 
+class Deferred(Exception):
+    """15 Dec (owner): only full story-style reels are made. A short script whose rewrite could not be done now
+    (free AIs at their daily limit) is skipped and tried again in a later run - never built in the weak old style."""
+
+AI_DOWN = {"v": False}
+
 def _facts(t):
     try:
         import topics
@@ -98,6 +104,7 @@ def build(s, out, seed=0):
         _pat = re.compile(r"(?<![\u0D00-\u0D7F])" + re.escape(_st) + r"[\u0D3E-\u0D4D\u0D57]*(?![\u0D00-\u0D7F])")
         s = dict(s, lines=[(w, c, _pat.sub(nm[0], str(x))) for w, c, x in s["lines"]], hook=_pat.sub(nm[0], str(s.get("hook", ""))))
     hk = ""; body = list(s["lines"])
+    if len(body) <= 4 and AI_DOWN["v"]: raise Deferred("free AIs at their limit this run")
     if len(body) <= 4:
         try:
             import speak_ml, ai_router
@@ -136,7 +143,10 @@ def build(s, out, seed=0):
                     newbody.append((w, cam, x))
                 body = newbody; print("dialogue rewritten into asker/answerer shape:", len(body), "lines", flush=True)
             else: print("dialogue rewrite rejected (%s), keeping the original:" % why, str(raw)[:200], flush=True)
-        except Exception as e: print("dialogue rewrite failed, keeping the original:", e, flush=True)
+        except Exception as e:
+            print("dialogue rewrite failed:", str(e)[:160], flush=True)
+            if "all AI providers failed" in str(e): AI_DOWN["v"] = True
+    if len(body) <= 4: raise Deferred("rewrite not possible now; retry in a later run")
     if len(body) <= 4:   # fall back to the v14 spoken opening question when the rewrite did not happen
         # 13 Dec (owner, 2nd fix): a short hook alone still felt like joining mid-conversation. A free AI writes ONE complete opening
         # line for A (addressed to V by name) that states the situation and asks the real question, so a stranger understands at once.
