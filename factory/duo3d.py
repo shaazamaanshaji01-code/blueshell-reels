@@ -151,6 +151,13 @@ def build(s, out, seed=0):
                 if speak_ml.unknown_latin(hk): hk = ""
             except Exception: pass
         if not hk: print("no spoken opening for this reel", flush=True)
+    # 15 Dec (owner): the spoken opening line and A's first line often said the same question twice. If they overlap,
+    # keep only one: drop A's first line when the opener already asks it.
+    def _stems(t): return {w[:4] for w in re.findall(r"[\u0D00-\u0D7F]+", t) if len(w) > 2}
+    if hk and body and body[0][0] == "A":
+        a, b = _stems(hk), _stems(body[0][2])
+        if a and b and len(a & b) / max(1, min(len(a), len(b))) >= 0.34:
+            body = body[1:]; print("dropped A's first line (repeated the opening question)", flush=True)
     LINES = ([("A", "wide", hk)] if hk else []) + body
     for i, (who, cam, txt) in enumerate(LINES):
         w = say(txt, VOICE[who]); vd = wav_len(w); wavs.append((t, w))
