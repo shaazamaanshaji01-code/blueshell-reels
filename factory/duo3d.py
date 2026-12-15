@@ -90,6 +90,13 @@ def build(s, out, seed=0):
     # 14 Dec (owner): one person ASKS (has the situation, asks, reacts, decides), the other ANSWERS (explains) - never both.
     # Old 4-line scripts (where A sometimes answered his own question) are rewritten by a free AI into that shape,
     # using ONLY the facts already in the script. Modelled on Rejectionlist's best reel: situation -> question -> clear answer -> why it matters -> decision.
+    # 15 Dec (owner): older scripts still call the person by the scene's OLD (female) name, e.g. "ലക്ഷ്മീ" for the man on the houseboat.
+    # Swap any old-name call for the scene's current A name.
+    _OLD = dict(houseboat="ലക്ഷ്മ", jetty="ഫാത്തിമ", canal="പ്രിയ", sunset="രശ്മ", veranda="ശാന്ത")
+    _st = _OLD.get(s.get("scene", ""))
+    if _st:
+        _pat = re.compile(r"(?<![\u0D00-\u0D7F])" + re.escape(_st) + r"[\u0D3E-\u0D4D\u0D57]*(?![\u0D00-\u0D7F])")
+        s = dict(s, lines=[(w, c, _pat.sub(nm[0], str(x))) for w, c, x in s["lines"]], hook=_pat.sub(nm[0], str(s.get("hook", ""))))
     hk = ""; body = list(s["lines"])
     if len(body) <= 4:
         try:
