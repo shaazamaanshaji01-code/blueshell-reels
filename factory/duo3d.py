@@ -1,3 +1,4 @@
+import time
 import re
 """3D two-person dialogue reel in one of ~50 Kerala / Gulf locations; background sound varies per reel."""
 import json, math
@@ -73,7 +74,7 @@ class Deferred(Exception):
     """15 Dec (owner): only full story-style reels are made. A short script whose rewrite could not be done now
     (free AIs at their daily limit) is skipped and tried again in a later run - never built in the weak old style."""
 
-AI_DOWN = {"v": False}
+AI_DOWN = {"v": False, "t": 0}
 
 def _facts(t):
     try:
@@ -112,7 +113,7 @@ def build(s, out, seed=0):
     if _cre and not re.search(_cre, str(s.get("hook", "")) + " " + str(s["lines"][0][2])):
         s = dict(s, hook=f"{_ctag}:\n{s.get('hook', '')}".strip())
     hk = ""; body = list(s["lines"])
-    if len(body) <= 4 and AI_DOWN["v"]: raise Deferred("free AIs at their limit this run")
+    if len(body) <= 4 and AI_DOWN["v"] and time.time() - AI_DOWN["t"] < 1200: raise Deferred("free AIs at their limit (retry in 20 min)")
     if len(body) <= 4:
         try:
             import speak_ml, ai_router
@@ -127,7 +128,7 @@ def build(s, out, seed=0):
                     (f"The ASKER's first line must clearly say the setting ({_ctag}) so a stranger understands at once. " if _ctag else "") +
                     "Malayalam script only, no English letters, no digits, no 'comment' line. "
                     'Reply JSON {"lines": [["A","..."],["V","..."], ...]} where A is the ASKER and V the ANSWERER.')
-            ans, _, _ = ai_router.chat([{"role": "system", "content": sysm}, {"role": "user", "content": f"Hook: {s.get('hook','')}\nDialogue: {src}\nFACTS: {_facts(s.get('topic'))}"}], json_mode=True, max_tokens=1400, temperature=0.4, timeout=90)
+            ans, _, _ = ai_router.chat([{"role": "system", "content": sysm}, {"role": "user", "content": f"Hook: {s.get('hook','')}\nDialogue: {src}\nFACTS: {_facts(s.get('topic'))}"}], json_mode=True, max_tokens=3000, temperature=0.4, timeout=90)
             raw = ans if isinstance(ans, list) else (ans or {}).get("lines") or next((v for v in (ans or {}).values() if isinstance(v, list)), [])
             L = []
             if raw and all(isinstance(it, str) and ":" not in it[:20] for it in raw):   # plain strings, no labels: they alternate A, V, A...
@@ -156,7 +157,7 @@ def build(s, out, seed=0):
             else: print("dialogue rewrite rejected (%s), keeping the original:" % why, str(raw)[:200], flush=True)
         except Exception as e:
             print("dialogue rewrite failed:", str(e)[:160], flush=True)
-            if "all AI providers failed" in str(e): AI_DOWN["v"] = True
+            if "all AI providers failed" in str(e): AI_DOWN["v"] = True; AI_DOWN["t"] = time.time()
     if len(body) <= 4: raise Deferred("rewrite not possible now; retry in a later run")
     if len(body) <= 4:   # fall back to the v14 spoken opening question when the rewrite did not happen
         # 13 Dec (owner, 2nd fix): a short hook alone still felt like joining mid-conversation. A free AI writes ONE complete opening
