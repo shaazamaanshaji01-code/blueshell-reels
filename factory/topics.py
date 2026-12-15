@@ -166,3 +166,8 @@ HOOK_RULES = ("HOOK (most important, decides reach): the reel opens with ONE rea
               "and has a number or a contrast where natural (e.g. 'Booking-nu munpu ee 3 karyam chodikkanam', 'Raathri houseboat odumo? Illa: ithaanu sathyam', "
               "'Day cruise aano overnight aano? 15 second-il theerumanikkaam'). Then 2-3 fast, useful answers, then a punchline worth sending to a travel partner. "
               "Use the words people search: 'boat house' / 'houseboat', 'Alleppey', 'day cruise', 'package' in the caption's first line (never a price).")
+
+# 15 Dec (owner): every BlueShell reel must say it is about a houseboat / Alleppey backwaters, so a new viewer gets the context.
+CONTEXT_RE = r"ഹൗസ്ബോട്ട്|ഹൗസ്‌ബോട്ട്|ബോട്ട്|ഷിക്കാര|ആലപ്പുഴ|കായൽ|ക്രൂയിസ്"
+CONTEXT_TAG = "ആലപ്പുഴ ഹൗസ്ബോട്ട്"
+

@@ -125,11 +125,11 @@ function slotsFor(P) {   // P = planDay result (or one stage, old style). Feed p
   for (let j = 0; j < (P.news || 0); j++) feed.push({ pos: (j + 0.5) / P.news, k: "news", t: "co" });
   feed.sort((a, b) => a.pos - b.pos || (a.t < b.t ? -1 : 1));
   const multi = Object.keys(P.plan).length > 1;   // company registration alone keeps its 07:05-22:45 day
-  const tot = feed.length, start = 0, end = 23 * 60 + 55,   // BlueShell (owner, 11 Dec): posting runs 24/7, spread over the whole day
+  const tot = feed.length, start = 6 * 60 + 30, end = 23 * 60 + 15,   // 15 Dec (owner): Rejectionlist timing, 06:30-23:15 IST (same number of posts, no night posting)
    _u = multi, storyMin = out.map(([h, m]) => h * 60 + m); let last = -99;
   const gap = tot > 40 ? 8 : 11, clear = tot > 40 ? 4 : 12;
   feed.forEach((f, k) => {
-    let m = P.hw ? hwMinute(P.hw, (k + 0.5) / tot) : Math.round(start + (end - start) * (k + 0.5) / tot);   // council hour weights bend the spread toward the hours that worked
+    let m = P.hw ? Math.round(start + (end - start) * hwMinute(P.hw, (k + 0.5) / tot) / 1435) : Math.round(start + (end - start) * (k + 0.5) / tot);   // council hour weights, squeezed into the posting window   // council hour weights bend the spread toward the hours that worked
     while (storyMin.some(x => Math.abs(x - m) < clear) || m - last < gap) m++;
     last = m; out.push([Math.floor(m / 60), m % 60, f.k, f.t]);
   });
@@ -2363,6 +2363,7 @@ async function dashStats(env) {   // numbers for the dashboard header (11 Dec)
 // 11 Dec (owner): a slot that found no reel is "owed"; as soon as built reels exist it is posted, any time of day (20 min apart)
 async function catchUp(env) {
   const owed = +(await env.STATE.get("owed") || 0); if (owed <= 0) return;
+  { const hm = IST().getUTCHours() * 60 + IST().getUTCMinutes(); if (hm < 6 * 60 + 30 || hm > 23 * 60 + 15) return; }   // 15 Dec: catch-ups only in the 06:30-23:15 IST posting window
   const posted = await kv(env, "posted", {}); const last = Math.max(0, ...Object.values(posted).map(p => p.t || 0));
   if (Date.now() - last < 20 * 60e3) return;
   const m = await manifest(env);

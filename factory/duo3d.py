@@ -103,6 +103,14 @@ def build(s, out, seed=0):
     if _st:
         _pat = re.compile(r"(?<![\u0D00-\u0D7F])" + re.escape(_st) + r"[\u0D3E-\u0D4D\u0D57]*(?![\u0D00-\u0D7F])")
         s = dict(s, lines=[(w, c, _pat.sub(nm[0], str(x))) for w, c, x in s["lines"]], hook=_pat.sub(nm[0], str(s.get("hook", ""))))
+    # 15 Dec (owner): a new viewer must know what the reel is about. If the page sets CONTEXT_RE/CONTEXT_TAG in topics.py
+    # (BlueShell: houseboat) and neither the headline nor the first line mentions it, the headline gets the context on top.
+    try:
+        import topics as _tp
+        _cre, _ctag = getattr(_tp, "CONTEXT_RE", ""), getattr(_tp, "CONTEXT_TAG", "")
+    except Exception: _cre, _ctag = "", ""
+    if _cre and not re.search(_cre, str(s.get("hook", "")) + " " + str(s["lines"][0][2])):
+        s = dict(s, hook=f"{_ctag}:\n{s.get('hook', '')}".strip())
     hk = ""; body = list(s["lines"])
     if len(body) <= 4 and AI_DOWN["v"]: raise Deferred("free AIs at their limit this run")
     if len(body) <= 4:
@@ -114,6 +122,9 @@ def build(s, out, seed=0):
                     "3) ASKER asks ONE short follow-up or reacts; 4-5) ANSWERER explains why it matters / what goes wrong if ignored, with one concrete detail; last line) ASKER says what he will do now. "
                     "The ASKER never explains or gives facts; the ANSWERER never asks the main question. Each line one idea, under 90 characters, natural spoken Malayalam. "
                     "Use ONLY facts from the given dialogue, hook and FACTS list - prefer one concrete detail from FACTS in the answer; add nothing else: no prices, offers, guarantees, company names or staff. "
+                    "One answer line must be worth forwarding to a friend in the same situation (a mistake to avoid or a check to make). "
+                    "Vary the opening: a plain question, or a worry then the question, or a mistake someone almost made. " +
+                    (f"The ASKER's first line must clearly say the setting ({_ctag}) so a stranger understands at once. " if _ctag else "") +
                     "Malayalam script only, no English letters, no digits, no 'comment' line. "
                     'Reply JSON {"lines": [["A","..."],["V","..."], ...]} where A is the ASKER and V the ANSWERER.')
             ans, _, _ = ai_router.chat([{"role": "system", "content": sysm}, {"role": "user", "content": f"Hook: {s.get('hook','')}\nDialogue: {src}\nFACTS: {_facts(s.get('topic'))}"}], json_mode=True, max_tokens=1400, temperature=0.4, timeout=90)
