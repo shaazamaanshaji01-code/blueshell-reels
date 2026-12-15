@@ -123,11 +123,11 @@ def build(s, out, seed=0):
                    else "banned word" if any(bad.search(x) for _, x in L) else "line too long" if any(len(x) > 140 for _, x in L) else "")
             ok = not why
             if ok:
-                cams, out, seen = ["wide"], [], set()
+                newbody = []   # NOT "out": that name is the video path (reusing it made every rewritten reel fail, 14 Dec)
                 for k, (w, x) in enumerate(L):
                     cam = "wide" if k in (0, len(L) - 1) or k % 3 == 0 else w
-                    out.append((w, cam, x))
-                body = out; print("dialogue rewritten into asker/answerer shape:", len(body), "lines", flush=True)
+                    newbody.append((w, cam, x))
+                body = newbody; print("dialogue rewritten into asker/answerer shape:", len(body), "lines", flush=True)
             else: print("dialogue rewrite rejected (%s), keeping the original:" % why, str(raw)[:200], flush=True)
         except Exception as e: print("dialogue rewrite failed, keeping the original:", e, flush=True)
     if len(body) <= 4:   # fall back to the v14 spoken opening question when the rewrite did not happen
