@@ -64,3 +64,43 @@ for k,(t,p) in enumerate(order):
   except Exception as e: print('skip',p,e); continue
   q.append(dict(id=iid,file=os.path.basename(out),type=t,caption=cap+H)); have.add(iid)
 json.dump(q,open(qp,'w'),ensure_ascii=False,indent=1); print('daily queue',len(q))
+
+# 17 Dec (owner): when new photos run out, GitHub makes fresh posts from the same photos (no Claude):
+# round 2 = slow-zoom reels with music-free ambient feel, round 3 = 3-photo collages. They go after round 1 in the queue.
+def zoomreel(src,out,title):
+  tmp=out+'.jpg'; im=ImageOps.exif_transpose(Image.open(src)).convert('RGB'); im=ImageOps.fit(im,(1296,2304),Image.LANCZOS)
+  im=ImageOps.autocontrast(im,cutoff=0.5); im=ImageEnhance.Color(im).enhance(1.12); im.save(tmp,quality=92)
+  ov=out+'.png'; card(title,'Alleppey backwaters',ov)
+  sp.run(['ffmpeg','-v','error','-y','-loop','1','-i',tmp,'-i',ov,'-f','lavfi','-i','anullsrc=r=44100:cl=stereo','-filter_complex',
+    "[0:v]scale=1296:2304,zoompan=z='min(zoom+0.0007,1.15)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=240:s=1080x1920:fps=30[z];[z][1:v]overlay=0:0[v]",
+    '-map','[v]','-map','2:a','-t','8','-c:v','libx264','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-c:a','aac','-shortest','-movflags','+faststart',out],check=True)
+  os.remove(tmp); os.remove(ov)
+def collage(srcs,out,title):
+  W,H=1080,1350; c=Image.new('RGB',(W,H),'white'); g=8
+  boxes=[(0,0,W,H//2-g//2),(0,H//2+g//2,W//2-g//2,H),(W//2+g//2,H//2+g//2,W,H)]
+  for p,(a,b,x2,y2) in zip(srcs,boxes):
+    im=ImageOps.fit(ImageOps.exif_transpose(Image.open(p)).convert('RGB'),(x2-a,y2-b),Image.LANCZOS); im=ImageEnhance.Color(ImageOps.autocontrast(im,cutoff=0.5)).enhance(1.1); c.paste(im,(a,b))
+  tmp=out+'.src.jpg'; c.save(tmp,quality=95)
+  im=Image.open(tmp).convert('RGBA'); o=Image.new('RGBA',im.size); d=ImageDraw.Draw(o)
+  for r in range(150): d.line([(0,r),(W,r)],fill=(0,0,0,int(140*(1-r/150))))
+  f=ImageFont.truetype(F,64); w=d.textlength(title,font=f); d.text(((W-w)/2,40),title,font=f,fill='white'); tag(d,W,H,'Blue Shell Cruise · Alleppey')
+  Image.alpha_composite(im,o).convert('RGB').save(out,quality=93); os.remove(tmp)
+R2=["Take a slow look around","A day on the water","Feel the backwaters","Your calm escape","Breathe, you're on the lake"]
+R3=["Rooms, deck and the lake","All in one houseboat","Everything you need on board","Pick your backwater stay"]
+extra=[]
+for k,p in enumerate(ph): extra.append(('zoom','z'+os.path.splitext(os.path.basename(p))[0],[p]))
+for k in range(0,len(ph)-2,3): extra.append(('col','c%03d'%(k//3+1),ph[k:k+3]))
+# interleave so reels and collages alternate
+zs=[e for e in extra if e[0]=='zoom']; cs=[e for e in extra if e[0]=='col']; mix=[]
+while zs or cs:
+  if zs: mix.append(zs.pop(0))
+  if cs: mix.append(cs.pop(0))
+for k,(kind,iid,srcs) in enumerate(mix):
+  if iid in have: continue
+  out=f"{LIB}/{iid}."+('mp4' if kind=='zoom' else 'jpg')
+  try:
+    if kind=='zoom': zoomreel(srcs[0],out,R2[k%len(R2)]); t='video'
+    else: collage(srcs,out,R3[k%len(R3)]); t='image'
+  except Exception as e: print('skip',iid,e); continue
+  q.append(dict(id=iid,file=os.path.basename(out),type=t,caption=CAP[k%len(CAP)]+"\n\nComment BOAT 👇 for our trip guide in DM"+H)); have.add(iid)
+json.dump(q,open(qp,'w'),ensure_ascii=False,indent=1); print('daily queue after round 2/3',len(q))
