@@ -231,6 +231,7 @@ async function graph(env, path, params = {}, method = "POST") {
   // "AI info" label (is_ai_generated; carousels: on the carousel container only, not the children). If Instagram ever
   // refuses the parameter for some media type, that one post goes out without it and the log says so.
   const ai = method === "POST" && /\/media$/.test(path) && !params.is_carousel_item && params.is_ai_generated === undefined;
+  if (params.is_ai_generated === "skip") { params = { ...params }; delete params.is_ai_generated; }   // 17 Dec: real BlueShell photos/videos are not AI-made
   const send = async ps => {
     const u = new URL(`${env.GRAPH}/${path}`);
     const tok = (await env.STATE.get("ig_login_token")) || env.IG_TOKEN;   // BlueShell: the Instagram-login token, refreshed weekly in KV
@@ -1660,6 +1661,22 @@ const KEYWORD_OPENER = Object.fromEntries([CO, ...Object.values(NEWT)].flatMap(c
 const KEYWORD_REPLY = Object.fromEntries([CO, ...Object.values(NEWT)].flatMap(c => Object.entries(c.kws).map(([k, v]) => [k, GUIDE_OVERRIDE[k] || v[1]])));
 
 const PAUSED = [], PAUSED_UNTIL = 0;   // 24 Nov: FSSAI turnover limits / validity changed 1 Apr 2026; built reels quote the old ones. The 01:00 IST factory run drops the old reels; the pause ends 03:00 IST, before the first slot.
+
+// 17 Dec (owner): the official page posts ONE real photo/video a day (no staff, no owner), from daily/queue.json, at ~19:30 IST
+async function postDaily(env) {
+  const day = IST().toISOString().slice(0, 10); if (await env.STATE.get(`daily:${day}`)) return;
+  await env.STATE.put(`daily:${day}`, "1", { expirationTtl: 172800 });
+  const r = await fetch(`${env.LIB_BASE}/daily/queue.json?t=${Date.now()}`); if (!r.ok) { await log(env, "daily: queue missing"); return; }
+  const q = await r.json(); const done = await kv(env, "daily_posted", {});
+  const it = q.find(x => !done[x.id]); if (!it) { await alertOnce(env, "daily_empty", "⚠️ BlueShell daily posts: all queued photos/videos are used. Add more."); return; }
+  const url = `${env.LIB_BASE}/daily/${it.file}`;
+  const p = it.type === "video" ? { media_type: "REELS", video_url: url, caption: it.caption, share_to_feed: "true", is_ai_generated: "skip" } : { image_url: url, caption: it.caption, is_ai_generated: "skip" };
+  try {
+    const c = await graph(env, `${env.IG_USER_ID}/media`, p); await waitReady(env, c.id);
+    const pub = await graph(env, `${env.IG_USER_ID}/media_publish`, { creation_id: c.id, is_ai_generated: "skip" });
+    done[it.id] = { media: pub.id, t: Date.now() }; await kvPut(env, "daily_posted", done); await log(env, `daily post ${it.id} published (${pub.id})`);
+  } catch (e) { await env.STATE.delete(`daily:${day}`); await log(env, `ERROR daily post ${it.id}: ${String(e.message).slice(0, 120)}`); }
+}
 async function postKind(env, what, topic = "co") {
   if (env.HOLD_POSTING === "1") return;
   if (!["reel", "tip"].includes(what) && !(await env.STATE.get("format_test"))) { await log(env, `${what} slot skipped: reels only until 1,000 followers`); return; }   // BlueShell go-live: no posting until the old Val Town bot is paused (wrangler.toml)
@@ -1838,6 +1855,7 @@ async function followerReport(env) {   // 29 Nov (owner): real numbers every nig
 export default {
   async scheduled(ev, env, ctx) {
     const now = IST(); const h = now.getUTCHours(), mi = now.getUTCMinutes();
+    if (env.DAILY_ON === "1" && h === 19 && mi >= 31 && mi < 50) ctx.waitUntil(postDaily(env).catch(e => log(env, `ERROR daily: ${String(e.message).slice(0, 90)}`)));
     const day = now.toISOString().slice(0, 10);
     const plan = await planDay(env, day);
     let slot = null;   // slots can sit 4 min apart now: take the first due one not yet done (KV is read only for slots due now)
