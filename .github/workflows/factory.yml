@@ -68,15 +68,16 @@ jobs:
           TIME_BUDGET_MIN: ${{ inputs.time_budget_min || '170' }}
           TTS_THREADS: "4"
         run: python factory/build.py
+      - name: Daily BlueShell photos/videos (owner, 17 Dec; auto-edited, no Claude)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python factory/daily_make.py
       - name: Save library (single squashed commit on branch "library")
         if: ${{ !cancelled() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}   # keep what was built even if a later reel crashed
         run: |
           cd library && git init -q -b library && git config user.name "reel-factory" && git config user.email "reel-factory@users.noreply.github.com"
           git add -A && git commit -q -m "library $(date -u +%F)"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" library:library
-      - name: Daily BlueShell photos/videos (owner, 17 Dec)
-        if: ${{ !cancelled() }}
-        run: rm -rf library/daily && cp -r daily library/daily
       - uses: actions/configure-pages@v5
         if: ${{ !cancelled() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}   # keep what was built even if a later reel crashed
       - uses: actions/upload-pages-artifact@v3
