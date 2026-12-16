@@ -1665,6 +1665,7 @@ const PAUSED = [], PAUSED_UNTIL = 0;   // 24 Nov: FSSAI turnover limits / validi
 // 17 Dec (owner): the official page posts ONE real photo/video a day (no staff, no owner), from daily/queue.json, at ~19:30 IST
 async function postDaily(env) {
   const day = IST().toISOString().slice(0, 10); if (await env.STATE.get(`daily:${day}`)) return;
+  if (Math.floor(Date.parse(day) / 864e5) % 2 === 1) return;   // 17 Dec (owner): every other day (one day yes, next day no)
   await env.STATE.put(`daily:${day}`, "1", { expirationTtl: 172800 });
   const r = await fetch(`${env.LIB_BASE}/daily/queue.json?t=${Date.now()}`); if (!r.ok) { await log(env, "daily: queue missing"); return; }
   const q = await r.json(); const done = await kv(env, "daily_posted", {});

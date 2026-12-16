@@ -19,6 +19,6 @@ VERIFY_TOKEN = "bsc-verify-44tMJ19YSn"
 OPS_KEY_SHA256 = "0000000000000000000000000000000000000000000000000000000000000000"   # set when the OPS_KEY secret is created
 OPS_KEY_MONITOR_SHA256 = "0000000000000000000000000000000000000000000000000000000000000000"
 VOICE_KEY_SHA256 = "0000000000000000000000000000000000000000000000000000000000000000"
-DAILY_ON = "1"   # 17 Dec (owner): one real photo/video a day at ~19:30 IST
+DAILY_ON = "1"   # 17 Dec (owner): one real photo/video every other day at ~19:30 IST
 HOLD_POSTING = "1"   # 16 Dec (owner): stop current reel content on the official page; moving it to a new general page
 LIB_BASE = "https://shaazamaanshaji01-code.github.io/blueshell-reels"
