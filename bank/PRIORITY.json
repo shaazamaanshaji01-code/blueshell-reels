@@ -2,14 +2,18 @@
  "month": "last 30 days",
  "pace": 11,
  "behind": [
+  "honey",
   "family",
   "group",
   "corp",
-  "honey",
   "party",
+  "season",
   "food",
   "route",
-  "check"
+  "check",
+  "shikara",
+  "shoot",
+  "plan"
  ],
  "leads": {
   "honey": 0,
@@ -17,13 +21,17 @@
   "group": 0,
   "corp": 0,
   "party": 0,
+  "season": 0,
   "food": 0,
   "route": 0,
-  "check": 0
+  "check": 0,
+  "shikara": 0,
+  "shoot": 0,
+  "plan": 0
  },
  "focus_today": [
+  "honey",
   "family",
-  "group",
-  "corp"
+  "group"
  ]
 }
