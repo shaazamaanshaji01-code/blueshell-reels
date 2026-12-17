@@ -12,6 +12,7 @@
   "route",
   "check",
   "shikara",
+  "school",
   "shoot",
   "plan"
  ],
@@ -26,12 +27,8 @@
   "route": 0,
   "check": 0,
   "shikara": 0,
+  "school": 0,
   "shoot": 0,
   "plan": 0
- },
- "focus_today": [
-  "honey",
-  "family",
-  "group"
- ]
+ }
 }
