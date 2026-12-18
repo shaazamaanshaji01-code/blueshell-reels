@@ -1,0 +1,29 @@
+# check: written by a free AI (gemini / gemini-3-flash-preview) via factory/ai_writer.py. Same rules as ops/scheduled_tasks/refill.md.
+import importlib.util, os
+_s = importlib.util.spec_from_file_location("h", os.path.join(os.path.dirname(__file__), "..", "_topic_helpers.py")); _h = importlib.util.module_from_spec(_s); _s.loader.exec_module(_h)
+duo, toon, chat, lst, car, tip, quiz, contact, S, C, T, topics = _h.duo, _h.toon, _h.chat, _h.lst, _h.car, _h.tip, _h.quiz, _h.contact, _h.S, _h.C, _h.T, _h.topics
+desk = _h.desk
+
+duo('ckd274', 'avoid_surprises', 'A', 'office', 'രാത്രി ഹൗസ്ബോട്ട് ഓടുമോ?\nഇതറിയാതെ ബുക്ക് ചെയ്യല്ലേ', [('A', 'wide', 'രാഹുലേ, അല്ലേപ്പിയിൽ രാത്രി മൊത്തം ഹൗസ്ബോട്ട് വെള്ളത്തിലൂടെ ഓടുമോ?'), ('V', 'V', 'നേഹേ, ഇല്ല, വൈകുന്നേരം ആകുമ്പോൾ ബോട്ട് ഒരിടത്ത് പാർക്ക് ചെയ്യണം എന്നാണ് നിയമം.'), ('A', 'A', 'അതെന്താ അങ്ങനെ? രാത്രി കായൽ കാണാൻ പറ്റില്ലേ?'), ('V', 'wide', 'മീൻപിടുത്തക്കാർ വല വിരിക്കുന്നത് കൊണ്ട് രാത്രി ബോട്ട് ഓടിക്കാൻ പാടില്ല.'), ('V', 'V', 'ഏത് സമയത്ത് യാത്ര തുടങ്ങുമെന്നും എവിടെ പാർക്ക് ചെയ്യുമെന്നും മുൻപേ ചോദിക്കണം.'), ('A', 'wide', 'ശരിയാണ്, എങ്കിൽ വൈകുന്നേരം ബോട്ട് നിർത്തിയാൽ എന്ത് ചെയ്യുമെന്ന് കൂടി ചോദിക്കാം.')],
+ 'യാത്ര സമയം മുൻപേ\nവാട്സാപ്പിൽ ചോദിക്കൂ', topics.CTAS['check'][0], theme='faq',
+ cap_ml='അല്ലേപ്പി ഹൗസ്ബോട്ട് യാത്രയിൽ രാത്രി ബോട്ട് ഓടുമെന്ന് കരുതുന്നവർ ഉണ്ടോ? മീൻപിടുത്തക്കാരുടെ വലകൾക്ക് തടസ്സം വരാതിരിക്കാൻ രാത്രി ബോട്ട് നിർത്തിയിടണം എന്നാണ് നിയമം. ബുക്കിംഗിന് മുൻപ് ക്രൂയിസിംഗ് സമയം കൃത്യമായി ചോദിച്ചു മനസ്സിലാക്കൂ. ഇത്തരം കാര്യങ്ങൾ മുൻപേ അറിഞ്ഞു പ്ലാൻ ചെയ്താൽ യാത്ര കൂടുതൽ സുഖകരമാക്കാം. ഇതിനെക്കുറിച്ച് കൂടുതൽ അറിയണോ?',
+ cap_en='Are you planning an Alleppey houseboat trip? Many people think the boat cruises all night, but it actually parks in the evening for safety and local fishing rules. Always confirm the exact cruising hours before you pay. Want to know more about booking?',
+ cap_mg='Alleppey houseboat raathri odumo? Night cruising rules ariyanam. Booking-nu munpu cruising hours chodikkanam. Houseboat booking tips ariyan checklist ennu comment cheyyu.')
+
+duo('ckd276', 'first_booking', 'B', 'balcony', 'വീഡിയോ കണ്ടിട്ട് മാത്രം\nഹൗസ്ബോട്ട് ബുക്ക് ചെയ്യൂ', [('A', 'wide', 'വിവേക്, ഓൺലൈനിൽ കണ്ട ഫോട്ടോ കണ്ട് ബോട്ട് ബുക്ക് ചെയ്യാൻ പേടിയാകുന്നു.'), ('V', 'V', 'അമ്മൂ, ഫോട്ടോ പഴയതാകാൻ സാധ്യതയുണ്ട്, അതുകൊണ്ട് ഏറ്റവും പുതിയ വീഡിയോ ചോദിക്കൂ.'), ('A', 'A', 'വീഡിയോ കണ്ടാൽ മതിയോ? വേറെ എന്തൊക്കെ ശ്രദ്ധിക്കണം?'), ('V', 'wide', 'ബോട്ടിന്റെ പേരും ടോയ്ലറ്റിന്റെ വൃത്തിയും കാണിക്കുന്ന വീഡിയോ തന്നെ ചോദിക്കണം.'), ('V', 'V', 'അന്നത്തെ ദിവസം കിട്ടുന്ന അതേ ബോട്ടിന്റെ വീഡിയോ ആണെന്ന് ഉറപ്പുവരുത്തുക.'), ('A', 'wide', 'ശരിയാണ്, എങ്കിൽ ഇപ്പോഴത്തെ വീഡിയോ അയക്കാൻ ഞാൻ ആവശ്യപ്പെടാം.')],
+ 'പുതിയ വീഡിയോ ചോദിക്കാൻ\nമടിക്കരുത്', topics.CTAS['check'][0], theme='new',
+ cap_ml='ഹൗസ്ബോട്ട് ഫോട്ടോകൾ കണ്ട് മാത്രം ബുക്ക് ചെയ്യരുത്. ബോട്ടുകളുടെ നിലവിലെ അവസ്ഥ അറിയാൻ ഏറ്റവും പുതിയ വീഡിയോ ആവശ്യപ്പെടുക. ടോയ്ലറ്റും ബെഡ്\u200cറൂമും വൃത്തിയുള്ളതാണെന്ന് ഇതിലൂടെ ഉറപ്പാക്കാം. നിങ്ങളുടെ അടുത്ത യാത്രയ്ക്ക് ഇത് സഹായിക്കും. കൂടുതൽ അറിയണോ?',
+ cap_en="Don't book a houseboat just by looking at old photos. Always ask for a recent video of the exact boat, including the bathroom and bedrooms. This ensures you get what you see. Ready for your Alleppey trip?",
+ cap_mg='Houseboat photo pole thanne aano? Recent video chodikkuka. Cleanliness urappu varuthaan ithu sahayikkum. Houseboat tips-nu vendi comment cheyyu.')
+
+duo('ckd277', 'burned_before', 'A', 'veranda', 'മഴ പെയ്താൽ ബുക്കിംഗ്?\nറീഫണ്ട് നിയമം അറിയണം', [('A', 'wide', 'ബാലാ, മഴ കാരണം യാത്ര മുടങ്ങിയാൽ കൊടുത്ത പണം തിരികെ കിട്ടുമോ?'), ('V', 'V', 'ശാന്തേ, അത് ഓരോ ബോട്ടിന്റെയും ക്യാൻസലേഷൻ നിയമം അനുസരിച്ച് മാറും.'), ('A', 'A', 'ബുക്ക് ചെയ്യുമ്പോൾ ആരും ഇതിനെക്കുറിച്ച് പറയാറില്ലല്ലോ?'), ('V', 'wide', 'അതുകൊണ്ട് അഡ്വാൻസ് നൽകുന്നതിന് മുൻപ് റീഫണ്ട് നിയമം ചോദിക്കണം.'), ('V', 'V', 'മോശം കാലാവസ്ഥ വന്നാൽ എന്ത് ചെയ്യുമെന്ന് വാട്സാപ്പിൽ ചോദിച്ചു വെക്കുക.'), ('A', 'wide', 'ഇനി മുതൽ അഡ്വാൻസ് നൽകുന്നതിന് മുൻപ് ഇത് കൃത്യമായി ചോദിക്കാം.')],
+ 'റീഫണ്ട് നിയമം മുൻപേ\nചോദിച്ചു മനസ്സിലാക്കൂ', topics.CTAS['check'][0], theme='faq',
+ cap_ml='മഴയോ മറ്റ് കാരണങ്ങളോ കൊണ്ട് യാത്ര മുടങ്ങിയാൽ റീഫണ്ട് ലഭിക്കുമോ? ഓരോ ഓപ്പറേറ്റർക്കും വ്യത്യസ്ത നിയമങ്ങളാണുള്ളത്. അഡ്വാൻസ് നൽകുന്നതിന് മുൻപ് ഈ കാര്യങ്ങൾ വാട്സാപ്പിൽ ചോദിച്ചു ഉറപ്പിക്കുക. നിങ്ങളുടെ യാത്ര സുരക്ഷിതമാക്കൂ. ഈ വീഡിയോ ഷെയർ ചെയ്യൂ.',
+ cap_en='What happens to your booking if it rains? Cancellation and refund rules vary for each boat. Always ask about the refund policy before paying the advance. Stay informed for a worry-free trip!',
+ cap_mg='Mazha vannaal cancellation rule enthaanu? Advance kodukkum munpu refund policy chodikkuka. Alleppey trip plan cheyyunnavar ithu sradhikkuka.')
+
+duo('ckd279', 'big_group_booking', 'A', 'weddinghall', 'കൂട്ടമായി യാത്ര പോകുമ്പോൾ\nഇത് മുൻപേ ചോദിക്കണം', [('A', 'wide', 'ശരത്, ഞങ്ങൾ ഒരു വലിയ ഗ്രൂപ്പാണ്, ഹൗസ്ബോട്ടിൽ എല്ലാവർക്കും കയറാൻ പറ്റുമോ?'), ('V', 'V', 'കാവ്യേ, ഓരോ ബോട്ടിനും അനുവദനീയമായ ആളുകളുടെ എണ്ണം വ്യത്യാസപ്പെട്ടിരിക്കും.'), ('A', 'A', 'അധിക ആളുകൾ വന്നാൽ ബോട്ടിനുള്ളിൽ നിൽക്കാൻ പറ്റില്ലേ?'), ('V', 'wide', 'ഇല്ല, സുരക്ഷാ കാരണങ്ങളാൽ അധികം ആളുകളെ പ്രവേശിപ്പിക്കില്ല.'), ('V', 'V', 'ബെഡ്\u200cറൂമുകളുടെ എണ്ണവും മാക്സിമം ആളുകളുടെ ലിമിറ്റും മുൻപേ ചോദിക്കണം.'), ('A', 'wide', 'എങ്കിൽ എല്ലാവരുടെയും ലിസ്റ്റ് എടുത്തിട്ട് ഞാൻ ബോട്ട് ഉറപ്പിക്കാം.')],
+ 'ഗൾഫിലുള്ള ആ സഹോദരന്\nഇത് അയച്ചു കൊടുക്കൂ', topics.CTAS['check'][0], theme='crm',
+ cap_ml='കൂട്ടുകാരുമായോ കുടുംബവുമായോ ഹൗസ്ബോട്ട് യാത്ര പ്ലാൻ ചെയ്യുകയാണോ? ഓരോ ബോട്ടിലും കയറാവുന്ന ആളുകളുടെ എണ്ണത്തിന് പരിധിയുണ്ട്. ബുക്കിംഗിന് മുൻപ് ഇത് കൃത്യമായി ചോദിച്ചു മനസ്സിലാക്കുക. ഈ വീഡിയോ നിങ്ങളുടെ പ്രിയപ്പെട്ടവർക്ക് അയച്ചു കൊടുക്കൂ.',
+ cap_en='Planning a group trip to Alleppey? Every houseboat has a maximum guest limit for safety. Confirm the number of bedrooms and guest capacity in writing before you book. Send this to someone planning a group trip!',
+ cap_mg='Big group booking sradhikkuka. Guest limits munpe chodikkuka. Share this with your friends and family.')
