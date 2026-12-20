@@ -2,9 +2,9 @@
  "month": "last 30 days",
  "pace": 11,
  "behind": [
+  "honey",
   "family",
   "group",
-  "honey",
   "corp",
   "party",
   "season",
@@ -30,10 +30,5 @@
   "school": 0,
   "shoot": 0,
   "plan": 0
- },
- "focus_today": [
-  "family",
-  "group",
-  "honey"
- ]
+ }
 }
