@@ -1,1 +1,1 @@
-{"day": "2026-12-22", "calls": {"gemini": 15, "groq": 8, "cloudflare": 8}, "fails": {"openrouter": 30, "groq": 8, "mistral": 8, "nvidia": 8, "gemini": 5, "cloudflare": 2}}
+{"day": "2026-12-22", "calls": {"gemini": 16, "groq": 9, "cloudflare": 11}, "fails": {"openrouter": 35, "groq": 10, "mistral": 11, "nvidia": 11, "gemini": 8, "cloudflare": 3}}
