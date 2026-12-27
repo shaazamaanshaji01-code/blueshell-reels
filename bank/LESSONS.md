@@ -1,13 +1,12 @@
-# Lessons 2026-12-20 (weekly_review, gemini)
+# Lessons 2026-12-27 (weekly_review, gemini)
 DO:
-- Target specific audience segments directly in the hook
-- Ask direct, high-intent questions about logistics
-- Keep hooks extremely short and punchy
-- Focus on immediate situational pain points
-- Use clear and relatable scenario-based wording
+- Use direct questions addressing personal concerns (e.g., 'ഹണിമൂൺ യാത്രയിൽ സ്വകാര്യത കിട്ടുമോ?')
+- Focus on highly specific local food or setup arrangements (e.g., Karimeen, birthday cake)
+- Frame hooks around clear, practical dilemmas for targeted user segments (couples, large groups)
+- Match scenes logically to the context (e.g., jetty or houseboat for onboarding questions)
+- Keep hook wording concise, urgent, and visually grounded
 AVOID:
-- Using vague or poetic phrasing in hooks
-- Asking overly broad or philosophical questions
-- Creating complex sentences in the opening line
-- Focusing on abstract experiences instead of concrete details
-- Using passive or weak verbs in the hook
+- Vague, poetical framing without a practical problem (e.g., 'യാത്രയിലെ ശാന്തമായ നിമിഷങ്ങൾ?')
+- Mismatching settings with topic (e.g., PTA planning in a hospital, HR planning in a photocopy room)
+- Generic timing or seasonal advice that lacks a specific actionable problem
+- Overly broad policy questions without relatable emotional triggers
